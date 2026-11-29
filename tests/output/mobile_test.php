@@ -373,7 +373,7 @@ final class mobile_test extends \advanced_testcase {
         );
         $this->assertStringContainsString('<span class="aty-event-name">My neighbourhood</span>', $html);
         // The kind is next to the hour, not repeated next to the course.
-        $this->assertStringNotContainsString(' · ' . get_string('home:event:due', 'local_oksigeniaaty') . '<', $html);
+        $this->assertStringNotContainsString(', ' . get_string('home:event:due', 'local_oksigeniaaty') . '<', $html);
 
         // Due later today, unless the test runs in the last two hours of the day.
         if (usergetmidnight(time() + 2 * HOURSECS) === usergetmidnight(time())) {

@@ -46,6 +46,9 @@ class yourwork {
     /** @var int The letters of a door's line of state on the home, in whole parts between «·»: two lines of a half door. */
     public const HOME_STATUS = 44;
 
+    /** @var string How a plugin may join the parts of a name or a line of state, which the home shows with a comma. */
+    private const PARTS = ' · ';
+
     /** @var string The block's board, which knows the contract and orders what the plugins give. */
     private const BOARD = '\block_oksigeniatembiapo\local\board';
 
@@ -233,7 +236,7 @@ class yourwork {
 
         return template::inert([
             'title' => self::name($title),
-            'status' => $status,
+            'status' => self::joined($status),
             'statusshort' => self::short($status),
             'alertlabel' => $count > 0
                 ? get_string($urgent ? 'yourwork:alertdoturgent' : 'yourwork:alertdot', 'local_oksigeniaaty')
@@ -302,35 +305,46 @@ class yourwork {
 
     /**
      * A service's name without saying twice what its logo already says: «Library · Library of the school» is «Library of
-     * the school». A name in two parts whose second one starts with the first keeps only the second.
+     * the school». A name in two parts whose second one starts with the first keeps only the second; the others, their
+     * parts with a comma.
      *
      * @param string $name The name the plugin gave.
      * @return string
      */
     public static function name(string $name): string {
-        $parts = array_map('trim', explode(' · ', $name, 2));
+        $parts = array_map('trim', explode(self::PARTS, $name, 2));
         if (count($parts) !== 2 || $parts[0] === '') {
-            return $name;
+            return self::joined($name);
         }
         [$first, $second] = array_map(fn(string $part): string => \core_text::strtolower($part), $parts);
         if (\core_text::strpos($second, $first) === 0) {
-            return $parts[1];
+            return self::joined($parts[1]);
         }
 
-        return $name;
+        return self::joined($name);
+    }
+
+    /**
+     * A plugin's text with its parts joined by a comma instead of a middle dot.
+     *
+     * @param string $text The text the plugin gave.
+     * @return string
+     */
+    private static function joined(string $text): string {
+        return implode(', ', array_map('trim', explode(self::PARTS, $text)));
     }
 
     /**
      * A door's line of state for the home, never cut in the middle of a part: the whole parts between «·» that fit in two
-     * lines of a half door; always the first. The whole line is behind «See all».
+     * lines of a half door, joined by a comma; always the first. The whole line is behind «See all».
      *
      * @param string $status The line the plugin gave.
      * @return string
      */
     public static function short(string $status): string {
         $short = '';
-        foreach (explode(' · ', $status) as $part) {
-            $longer = $short === '' ? $part : $short . ' · ' . $part;
+        foreach (array_map('trim', explode(self::PARTS, $status)) as $part) {
+            $longer = $short === '' ? $part : $short . ', ' . $part;
             if ($short !== '' && \core_text::strlen($longer) > self::HOME_STATUS) {
                 break;
             }

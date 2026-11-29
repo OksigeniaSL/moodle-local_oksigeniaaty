@@ -89,7 +89,7 @@ final class yourwork_test extends \advanced_testcase {
         $this->assertSame($titles, array_column($work['doors'], 'title'));
         $this->assertSame(['local_canteen', 'local_screens', 'local_inbox', 'local_library'], $work['components']);
         [$canteen, $screens, $inbox, $library] = $work['doors'];
-        $this->assertSame('One screen without signal · 12 screens on', $screens['statusshort']);
+        $this->assertSame('One screen without signal, 12 screens on', $screens['statusshort']);
         $this->assertSame('312 menus today', $canteen['statusshort']);
         $this->assertSame($CFG->wwwroot . '/local/inbox/', $inbox['url']);
         $this->assertSame('', $inbox['icon']);
@@ -126,7 +126,7 @@ final class yourwork_test extends \advanced_testcase {
      */
     public function test_name_and_short(): void {
         $this->assertSame('Library of the school', yourwork::name('Library · Library of the school'));
-        $this->assertSame('Canteen · North', yourwork::name('Canteen · North'));
+        $this->assertSame('Canteen, North', yourwork::name('Canteen · North'));
         $this->assertSame('Library', yourwork::name('Library'));
         $long = 'A first part that is longer than two lines of a half door';
         $this->assertSame($long, yourwork::short($long . ' · and more'));

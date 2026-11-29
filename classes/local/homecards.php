@@ -300,7 +300,7 @@ class homecards {
             // As in the agenda: the app redraws the date in the phone's own time zone.
             'timestamp' => $date * 1000,
             'day' => $date > 0 ? ltrim(userdate($date, '%e')) : '',
-            'month' => $date > 0 ? \core_text::strtoupper(trim(userdate($date, '%b'))) : '',
+            'month' => $date > 0 ? str_replace('.', '', trim(userdate($date, '%b'))) : '',
             'hour' => $hour,
             'hashour' => false,
             'kind' => $kind,

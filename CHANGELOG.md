@@ -5,6 +5,18 @@ All notable changes to `local_oksigeniaaty` are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed (0.6.5-dev)
+
+- The home in the app reads plainer: the headings of its sections and of the blocks of a child are sentence case, at
+  the size of a heading, and the small words of a date, an hour and a deadline («nov», «in 5 min», «Due») go as they are
+  written, without capitals and without spacing out their letters. The word over what asks to do something («Sign») is
+  a word in the brand's colour, not a pill.
+- Something urgent, «now» (also in dark) and «Your work» with something urgent have a ring all round the card instead
+  of a thick stripe on one side; an unread notice, its card in a tint of the brand; the band in dark, a thin line of
+  its colour. The button to scan another child's letter casts the cards' own shadow, not one in the brand's colour.
+- The family's greeting and its day are two pieces side by side, and the data of a line («3.º B, School»; «English,
+  24 people, 15 in the app») go with commas instead of middle dots, also the lines of state of other plugins on the home.
+
 ### Changed (0.6.4-dev)
 
 - The mails «Send the app» and «Forgot my PIN» go in the common look of the organization, by the way of Oksigenia Marandu

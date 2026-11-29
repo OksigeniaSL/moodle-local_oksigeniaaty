@@ -115,11 +115,11 @@ class mobile {
             'familyonly' => $familyonly,
             // A family's home has no line of the day: it says it on its own.
             'unsure' => $familyonly && $cardsfailed ? get_string('family:unsure', 'local_oksigeniaaty') : '',
-            'saludo' => get_string('family:saludo', 'local_oksigeniaaty', (object) [
+            'saludo' => [
                 'hello' => $name !== '' ? get_string('home:greeting', 'local_oksigeniaaty', $name)
                     : get_string('home:hello', 'local_oksigeniaaty'),
                 'day' => trim(userdate(time(), get_string('family:saludoday', 'local_oksigeniaaty'))),
-            ]),
+            ],
             'childrenheading' => get_string('family:children', 'local_oksigeniaaty'),
             'hasfamily' => $children !== null,
             'children' => $children ?? [],
@@ -467,7 +467,7 @@ class mobile {
         $data = template::inert([
             'name' => $name,
             'initial' => \core_text::strtoupper(\core_text::substr($name, 0, 1)),
-            'grouping' => implode(' · ', array_filter([$group, $centre])),
+            'grouping' => implode(', ', array_filter([$group, $centre])),
             'nothing' => get_string('family:nothing', $component),
             'unsure' => $failed ? get_string('family:unsure', $component) : '',
             'todoheading' => get_string('family:todo', $component),
@@ -792,10 +792,10 @@ JS;
                 'name' => $name,
                 'timestamp' => (int) $event->timestart * 1000,
                 'day' => ltrim(userdate($event->timestart, '%e')),
-                'month' => \core_text::strtoupper(trim(userdate($event->timestart, '%b'))),
+                'month' => str_replace('.', '', trim(userdate($event->timestart, '%b'))),
                 'time' => (int) $event->timeduration >= DAYSECS ? ''
                     : userdate($event->timestart, get_string('strftimetime', 'langconfig')),
-                'context' => implode(' · ', $labels),
+                'context' => implode(', ', $labels),
                 // A deadline: red in the week's strip.
                 'due' => in_array((string) $event->eventtype, ['due', 'close', 'expectcompletionon'], true),
             ];
@@ -1422,9 +1422,9 @@ JS;
             // server's text (in the user's Moodle time zone) is only what shows before that.
             'timestamp' => (int) $event->timestart * 1000,
             'day' => ltrim(userdate($event->timestart, '%e')),
-            'month' => \core_text::strtoupper(trim(userdate($event->timestart, '%b'))),
+            'month' => str_replace('.', '', trim(userdate($event->timestart, '%b'))),
             'time' => $isallday ? '' : userdate($event->timestart, get_string('strftimetime', 'langconfig')),
-            'context' => implode(' · ', $labels),
+            'context' => implode(', ', $labels),
             'viewurl' => (new \moodle_url('/calendar/view.php', ['view' => 'day', 'time' => $event->timestart]))->out(false),
             'kind' => $kind,
             'kindlabel' => $kind !== '' ? get_string('home:kind:' . $kind, 'local_oksigeniaaty') : '',

@@ -181,8 +181,7 @@ class appcss {
 .aty-home { padding: 12px 16px 24px;
     --aty-card-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 8px 18px -12px rgba(0, 0, 0, .35); }
 :root.dark .aty-home, :root .dark .aty-home { --aty-card-shadow: 0 0 0 1px rgba(255, 255, 255, .08); }
-.aty-section { margin: 22px 4px 6px; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-    color: var(--ion-color-medium); }
+.aty-section { margin: 22px 4px 6px; font-size: 1.02rem; font-weight: 800; line-height: 1.25; color: var(--ion-text-color); }
 .aty-agenda { display: flex; flex-direction: column; gap: 8px; }
 .aty-event { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px;
     background: var(--ion-item-background, var(--ion-background-color)); color: var(--ion-text-color);
@@ -192,14 +191,12 @@ class appcss {
     width: 46px; height: 46px; border-radius: 12px; background: rgba(var(--ion-color-primary-rgb), .12);
     color: var(--primary); line-height: 1; }
 .aty-event-day { font-size: 1.25rem; font-weight: 800; }
-.aty-event-month { margin-top: 2px; font-size: .62rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
-    opacity: .9; }
+.aty-event-month { margin-top: 2px; font-size: .72rem; font-weight: 700; opacity: .9; }
 .aty-calendarapp-intro { margin: 0 0 8px; line-height: 1.45; }
 .aty-calendarapp-note { margin: 18px 0 6px; font-size: .85rem; color: var(--ion-color-medium); }
 .aty-calendarapp-address { margin: 0; padding: 10px 12px; border-radius: 10px; font-size: .78rem; word-break: break-all;
     user-select: text; -webkit-user-select: text; background: rgba(var(--ion-color-primary-rgb), .08); }
 .aty-grading .aty-event-date { width: auto; min-width: 46px; padding: 0 8px; }
-.aty-grading .aty-event-month { letter-spacing: .02em; }
 button.aty-event { width: 100%; border: 0; font: inherit; text-align: start; }
 .aty-urgent .aty-event-date { background: rgba(var(--ion-color-danger-rgb), .14); color: var(--ion-color-danger); }
 .aty-event-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -214,9 +211,10 @@ button.aty-event { width: 100%; border: 0; font: inherit; text-align: start; }
 .aty-franja-texto { min-width: 0; }
 .aty-franja-hola { margin: 0; font-size: 1.05rem; font-weight: 800; line-height: 1.2; }
 .aty-franja-dia { margin: 2px 0 0; font-size: .85rem; line-height: 1.3; opacity: .9; }
-/* In dark the brand does not shout: a tint of it on the dark canvas, its colour as an edge, the ink of the app. */
+/* In dark the brand does not shout: a tint of it on the dark canvas, a thin line of its colour around, the ink of the
+   app. */
 :root.dark .aty-franja, :root .dark .aty-franja { background: rgba(var(--ion-color-primary-rgb), .16);
-    color: var(--ion-text-color); box-shadow: inset 4px 0 0 var(--primary); }
+    color: var(--ion-text-color); box-shadow: inset 0 0 0 1px rgba(var(--ion-color-primary-rgb), .4); }
 :root.dark .aty-franja-logo, :root .dark .aty-franja-logo { filter: brightness(0) invert(1); opacity: .85; }
 
 /* The children of a family: small pills under the band, one tap each. */
@@ -233,8 +231,9 @@ button.aty-event { width: 100%; border: 0; font: inherit; text-align: start; }
     min-width: 54px; height: 46px; padding: 0 6px; border-radius: 12px; background: rgba(var(--ion-color-primary-rgb), .12);
     color: var(--primary); line-height: 1; }
 .aty-event-hora b { font-size: 1.05rem; font-weight: 800; }
-.aty-event-hora small { margin-top: 3px; font-size: .62rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.aty-event-hora small { margin-top: 3px; font-size: .72rem; font-weight: 700; }
 .aty-ahora { flex-wrap: wrap; box-shadow: 0 0 0 2px var(--primary), var(--aty-card-shadow); }
+:root.dark .aty-ahora, :root .dark .aty-ahora { outline: 2px solid var(--primary); }
 .aty-ahora .aty-event-body { flex: 1 1 0; }
 .aty-ahora .aty-event-hora { background: var(--primary); color: var(--primary-contrast); }
 /* "Join", under the class and as wide as the card: the one thing to do, for a thumb. */
@@ -247,7 +246,7 @@ button.aty-event { width: 100%; border: 0; font: inherit; text-align: start; }
 /* A deadline says what it is: "Due" or "Closes", over its hour; a class keeps its bare hour. */
 .aty-plazo { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1;
     color: var(--ion-color-medium); }
-.aty-plazo small { font-size: .62rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.aty-plazo small { font-size: .76rem; font-weight: 700; }
 .aty-plazo b { font-size: .9rem; font-weight: 800; color: var(--ion-text-color); }
 
 /* A row of another plugin with something to do: its button at hand (sign, answer). */
@@ -279,9 +278,10 @@ button.aty-atajo { border: 0; font-family: inherit; font-size: inherit; }
 .aty-servicio-logo img { display: block; width: 28px; height: 28px; object-fit: contain; }
 /* In dark, an off white: ten white plates weigh too much on the dark canvas, and the logos still read. */
 :root.dark .aty-servicio-logo, :root .dark .aty-servicio-logo { background: rgb(222 222 218); box-shadow: none; }
-.aty-aviso.aty-urgent { box-shadow: inset 4px 0 0 var(--ion-color-danger), var(--aty-card-shadow); }
-:root.dark .aty-aviso.aty-urgent, :root .dark .aty-aviso.aty-urgent { outline: 1px solid rgba(255, 255, 255, .08);
-    box-shadow: inset 4px 0 0 var(--ion-color-danger); }
+/* Something urgent: a ring in the colour of danger around the whole card, as «now» has one of the brand. */
+.aty-aviso.aty-urgent { box-shadow: 0 0 0 2px var(--ion-color-danger), var(--aty-card-shadow); }
+:root.dark .aty-aviso.aty-urgent, :root .dark .aty-aviso.aty-urgent { outline: 2px solid var(--ion-color-danger);
+    box-shadow: none; }
 .aty-agenda + .aty-puertas { margin-top: 8px; }
 /* Two doors in a row; an odd last one takes the whole row, so no hole is left. */
 .aty-puertas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -379,15 +379,14 @@ button.aty-atajo { border: 0; font-family: inherit; font-size: inherit; }
     font-size: .8rem; font-weight: 800; vertical-align: 1px; }
 
 /* --- A family's greeting: a line, low; what is to do goes right under it, in «To do». ------------------------- */
-.aty-saludo { margin: 2px 4px 0; color: var(--ion-color-medium); font-size: .95rem; font-weight: 700; }
+.aty-saludo { display: flex; flex-wrap: wrap; gap: 2px 10px; margin: 2px 4px 0; color: var(--ion-text-color); font-size: .95rem;
+    font-weight: 800; }
+.aty-saludo-dia { color: var(--ion-color-medium); font-weight: 600; }
 
-/* What asks to do something has its own mark, apart from what only tells: the edge of the brand, a word over the
-   name of what it is («Firma») and its button. What only tells has none of them. */
-.aty-por-hacer { box-shadow: inset 4px 0 0 var(--primary), var(--aty-card-shadow); }
+/* What asks to do something has its own mark, apart from what only tells: its date filled with the brand, a word over
+   the name of what it is («Firma») in the brand's colour, and its button. What only tells has none of them. */
 .aty-por-hacer .aty-event-date { background: var(--primary); color: var(--primary-contrast); }
-.aty-por-hacer-marca { align-self: flex-start; padding: 1px 8px; border-radius: 999px; background: rgba(var(--ion-color-primary-rgb), .16);
-    color: var(--primary); font-size: .66rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
-.dark .aty-por-hacer-marca { background: rgba(var(--ion-color-primary-rgb), .24); }
+.aty-por-hacer-marca { align-self: flex-start; color: var(--primary); font-size: .82rem; font-weight: 800; line-height: 1.2; }
 
 /* --- The file of a child: their head, what is to do, and the blocks --------------------------------------------- */
 .aty-ficha-cab { display: flex; align-items: center; gap: 14px; margin: 4px 2px 14px; }
@@ -398,8 +397,8 @@ button.aty-atajo { border: 0; font-family: inherit; font-size: inherit; }
 /* A block of a plugin: its name and, at the foot, the way to all of it. The inside is the plugin's. */
 .aty-bloque { margin: 0 0 14px; overflow: hidden; border-radius: 20px;
     background: var(--ion-item-background, var(--ion-background-color)); box-shadow: var(--aty-card-shadow); }
-.aty-bloque-cab { display: flex; align-items: center; gap: 8px; padding: 12px 16px 0; color: var(--ion-text-color);
-    font-size: .74rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.aty-bloque-cab { display: flex; align-items: center; gap: 10px; padding: 12px 16px 0; color: var(--ion-text-color);
+    font-size: 1rem; font-weight: 800; line-height: 1.25; }
 /* The icon of each block on a tint of the brand, so that it reads in light and in dark. */
 .aty-bloque-cab svg { box-sizing: content-box; width: 16px; height: 16px; padding: 5px; border-radius: 8px;
     background: rgba(var(--ion-color-primary-rgb), .16); color: var(--primary); }
@@ -512,16 +511,16 @@ button.aty-bloque-pie { width: 100%; border: 0; border-top: 1px solid rgba(var(-
 .aty-puerta-abierta-aviso.aty-mas .aty-event-name { color: var(--primary); }
 :root.dark .aty-puerta-abierta-aviso.aty-mas .aty-event-name, :root .dark .aty-puerta-abierta-aviso.aty-mas .aty-event-name {
     color: var(--ion-text-color); }
-.aty-puerta-abierta.aty-urgent { box-shadow: inset 4px 0 0 var(--ion-color-danger), var(--aty-card-shadow); }
+.aty-puerta-abierta.aty-urgent { box-shadow: 0 0 0 2px var(--ion-color-danger), var(--aty-card-shadow); }
 :root.dark .aty-puerta-abierta.aty-urgent, :root .dark .aty-puerta-abierta.aty-urgent {
-    box-shadow: inset 4px 0 0 var(--ion-color-danger); }
+    outline: 2px solid var(--ion-color-danger); box-shadow: none; }
 
 /* Another child's code (mobile_family_add): scanning the letter first, big; typing it under, in the letters' own shape. */
 .aty-codigo { padding: 18px 16px 24px; }
 .aty-codigo-intro { margin: 0 0 16px; font-size: 1.02rem; line-height: 1.45; }
 .aty-codigo-escanear { display: flex; box-sizing: border-box; cursor: pointer; align-items: center; gap: 16px; width: 100%; margin: 0; padding: 16px;
     border: 0; border-radius: 18px; background: var(--primary, var(--ion-color-primary)); color: var(--primary-contrast, var(--ion-color-primary-contrast)); font: inherit;
-    text-align: start; box-shadow: 0 10px 24px -14px rgba(var(--ion-color-primary-rgb), .7); }
+    text-align: start; box-shadow: var(--aty-card-shadow); }
 .aty-codigo-carta { flex: 0 0 auto; width: 64px; height: 76px; }
 .aty-codigo-carta svg { display: block; width: 100%; height: 100%; }
 .aty-codigo-escanear-texto { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -532,7 +531,7 @@ button.aty-bloque-pie { width: 100%; border: 0; border-top: 1px solid rgba(var(-
     --placeholder-opacity: .55; display: block; width: 100%; min-height: 64px; padding: 6px 14px; border-radius: 14px;
     border: 2px solid rgba(var(--ion-color-primary-rgb), .35); background: var(--ion-item-background, var(--ion-background-color));
     font-family: "Roboto Mono", "Noto Sans Mono", ui-monospace, monospace; font-size: 1.7rem; font-weight: 700;
-    letter-spacing: .22em; text-align: center; text-transform: uppercase; }
+    text-align: center; text-transform: uppercase; }
 .aty-codigo-campo.has-focus, .aty-codigo-campo:focus-within { border-color: var(--primary, var(--ion-color-primary)); }
 .aty-codigo-donde { margin: 8px 4px 0; color: var(--ion-color-medium); font-size: .85rem; line-height: 1.4; }
 .aty-codigo-anadir { margin-top: 18px; }
@@ -565,7 +564,10 @@ ion-tab-button.tab-selected ion-icon.core-tab-icon { padding: 4px 20px; border-r
     background: rgba(var(--ion-color-primary-rgb), .14); }
 ion-item.addon-notification-item { --background: var(--ion-item-background); --inner-border-width: 0; --border-width: 0;
     margin: 10px 14px; border-radius: 16px; box-shadow: var(--aty-card-shadow); }
-ion-item.addon-notification-item:has(ion-note) { --border-width: 0 0 0 4px; --border-color: var(--primary); }
+/* An unread notice: its card in a tint of the brand, and its title in bold. */
+ion-item.addon-notification-item:has(ion-note) { --background: rgba(var(--ion-color-primary-rgb), .1); }
+:root.dark ion-item.addon-notification-item:has(ion-note), :root .dark ion-item.addon-notification-item:has(ion-note) {
+    --background: rgba(var(--ion-color-primary-rgb), .14); }
 ion-item.addon-notification-item:has(ion-note) .item-heading { font-weight: 700 !important; }
 ion-item.addon-notification-item .core-avatar-extra-img { border-radius: 50%; background: var(--ion-item-background);
     box-shadow: 0 0 0 2px var(--ion-item-background); }
@@ -574,8 +576,8 @@ addon-calendar-calendar .addon-calendar-months { width: calc(100% - 24px) !impor
     box-shadow: var(--aty-card-shadow); }
 addon-calendar-calendar .addon-calendar-day { min-height: 58px !important; padding: 0 !important; border: 0 !important; }
 addon-calendar-calendar .addon-calendar-day.dayblank { background: transparent !important; }
-addon-calendar-calendar .addon-calendar-weekday { padding: 12px 0 6px; font-size: .72rem; font-weight: 700;
-    letter-spacing: .06em; text-transform: uppercase; color: var(--ion-color-medium); }
+addon-calendar-calendar .addon-calendar-weekday { padding: 12px 0 6px; font-size: .8rem; font-weight: 700;
+    color: var(--ion-color-medium); }
 addon-calendar-calendar .addon-calendar-day-number span[aria-hidden] { width: 36px !important; height: 36px !important;
     margin: 6px auto 0 !important; border: 0 !important; border-radius: 50% !important; line-height: 36px !important; }
 addon-calendar-calendar .addon-calendar-day.hasevents .addon-calendar-day-number span[aria-hidden] {

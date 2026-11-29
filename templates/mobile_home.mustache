@@ -33,8 +33,8 @@
     * greeting - "Hi, Lucía", or "Hi" when there is no first name worth saying.
     * dayline - What matters most of the day, in a line (may be empty).
     * haschildren - Whether there are children yet: then the pill to add another is a round «+» at the end of their row.
-    * familyonly, saludo - A family's own account: a greeting in a line instead of the band, and «To do» before the
-      children.
+    * familyonly, saludo - A family's own account: a greeting in a line instead of the band ({ hello, day }, each in its
+      own piece), and «To do» before the children.
     * childrenheading - The heading of the children's cards (see local_oksigeniaaty/mobile_home_children).
     * hasfamily, familyheading, children, familyaddname - For an adult of a family: their children as cards (id, name,
       label, initial, argsjson) and the way to add another with their code.
@@ -63,7 +63,7 @@
 }}
 <div class="aty-home{{#familyonly}} aty-familia{{/familyonly}}" {{#since}}[class.aty-vieja]="CoreTime?.timestamp?.() >= {{due}}"{{/since}}>
     {{#since}}{{> local_oksigeniaaty/mobile_since }}{{/since}}
-    {{#familyonly}}<p class="aty-saludo">{{saludo}}</p>{{/familyonly}}
+    {{#familyonly}}{{#saludo}}<p class="aty-saludo"><span>{{hello}}</span> <span class="aty-saludo-dia">{{day}}</span></p>{{/saludo}}{{/familyonly}}
     {{#unsure}}<p class="aty-sin-saber"><span class="aty-duda" aria-hidden="true">?</span>{{unsure}}</p>{{/unsure}}
     {{^familyonly}}
     <section class="aty-franja">

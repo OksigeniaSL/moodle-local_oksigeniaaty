@@ -249,10 +249,8 @@ html body.hasstickyfooter:has(.local-oksigeniaaty-bar) oksigenia-access-panel {
 
 .local-oksigeniaaty-send-badge small {
     margin-top: .1875rem;
-    font-size: .6875rem;
+    font-size: .75rem;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .04em;
 }
 
 .local-oksigeniaaty-send-badge[data-state="waiting"] {
@@ -511,8 +509,7 @@ html body.hasstickyfooter:has(.local-oksigeniaaty-bar) oksigenia-access-panel {
     padding: 1rem 1.25rem;
     margin-top: .75rem;
     background: var(--bs-body-bg, #fff);
-    border: 1px solid var(--bs-border-color, #dee2e6);
-    border-left: 4px solid var(--bs-primary, #0f6cbf);
+    border: 2px solid var(--bs-primary-border-subtle, #9fc2e5);
     border-radius: .5rem;
 }
 
