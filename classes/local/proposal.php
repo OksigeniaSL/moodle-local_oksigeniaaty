@@ -17,7 +17,7 @@
 namespace local_oksigeniaaty\local;
 
 /**
- * «Propose an improvement» of Oksigenia Marandu on the screens where the centre's staff work with the app's tools: the
+ * «Suggestions» (Oksigenia's common kit) on the screens where the centre's staff work with the app's tools: the
  * person marks on a picture of what they see what they would change, and the people the site chose hear of it.
  *
  * @package    local_oksigeniaaty
@@ -26,18 +26,15 @@ namespace local_oksigeniaaty\local;
  */
 class proposal {
     /**
-     * The button for a screen, with what it needs loaded on the page: called before the page's header. Empty on a site
-     * without Marandu (or with one before 0.61.1) and for an account that may not propose.
+     * The button «Suggestions» for a screen, with what it needs loaded on the page: called before the page's header.
+     * It is the common kit's own copy (proposals), so it works with or without Oksigenia Marandu on the site. Empty for an
+     * account that may not propose.
      *
      * @param string $screen The screen, as this plugin names it (its title).
      * @return string Its HTML, in its own line.
      */
     public static function button(string $screen): string {
-        $marandu = '\\local_oksigeniamarandu\\api';
-        if (!class_exists($marandu) || !method_exists($marandu, 'proposal_button')) {
-            return '';
-        }
-        $button = (string) $marandu::proposal_button('local_oksigeniaaty', $screen);
+        $button = proposals::button('local_oksigeniaaty', $screen);
 
         return $button === '' ? '' : \html_writer::div($button, 'local-oksigeniaaty-propose');
     }

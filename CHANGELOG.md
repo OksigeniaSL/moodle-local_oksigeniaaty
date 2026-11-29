@@ -5,6 +5,18 @@ All notable changes to `local_oksigeniaaty` are listed here. The format follows
 
 ## [Unreleased]
 
+### Added (0.6.6-dev)
+
+- «Suggestions» of its own, the common kit's copy, on «Send the app» and «QR of the centre»: an idea or something that
+  does not work, with a picture of the screen marked on top; the answer goes back to whoever proposed it, and what is
+  about the tool and not about the site can be passed to Oksigenia. It works with or without Oksigenia Marandu, which it
+  needed before. Its tables, permissions (`propose`, `proposals`), service, hourly task and two notices come with it,
+  and the privacy provider covers them.
+- «I don't understand something»: the main pieces of those pages have a name (`sendapp.search`, `sendapp.badge`,
+  `sendapp.bar`, `sendapp.legend`, `sendapp.sendall`, `centreqr.code`, `centreqr.download`), and whoever rounds one reads
+  its help first (`local_oksigeniaaty_oks_ayudas()`); if it does not make it clear, they ask whoever looks after the tool
+  in their centre.
+
 ### Changed (0.6.5-dev)
 
 - The home in the app reads plainer: the headings of its sections and of the blocks of a child are sentence case, at

@@ -123,6 +123,44 @@ function xmldb_local_oksigeniaaty_upgrade($oldversion): bool {
         upgrade_plugin_savepoint(true, 2026111403, 'local', 'oksigeniaaty');
     }
 
+    if ($oldversion < 2026112901) {
+        // «Suggestions» and «I don't understand something», from Oksigenia's common kit: their tables.
+        $dbman = $DB->get_manager();
+        if (!$dbman->table_exists('local_oksigeniaaty_proposal')) {
+            $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', 'local_oksigeniaaty_proposal');
+        }
+        $table = new xmldb_table('local_oksigeniaaty_proposal');
+        // Since Marandu 0.76.0, what each mark rounds; since 0.77.0, the piece of a doubt and its answer.
+        $fields = [
+            new xmldb_field('anchors', XMLDB_TYPE_TEXT, null, null, null, null, null, 'marks'),
+            new xmldb_field('piece', XMLDB_TYPE_CHAR, '255', null, null, null, null, 'anchors'),
+            new xmldb_field('noteid', XMLDB_TYPE_INTEGER, '10', null, null, null, null, 'piece'),
+        ];
+        foreach ($fields as $field) {
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+            }
+        }
+        foreach (['local_oksigeniaaty_note', 'local_oksigeniaaty_help'] as $name) {
+            if (!$dbman->table_exists($name)) {
+                $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', $name);
+            }
+        }
+        // Since Marandu 0.80.0, the scope of each: a centre of a site that several share (README, «Ámbitos»).
+        $scopes = [
+            'local_oksigeniaaty_proposal' => 'noteid',
+            'local_oksigeniaaty_note' => 'timemissed',
+            'local_oksigeniaaty_help' => 'timemodified',
+        ];
+        foreach ($scopes as $name => $after) {
+            $field = new xmldb_field('scope', XMLDB_TYPE_CHAR, '100', null, null, null, null, $after);
+            if (!$dbman->field_exists(new xmldb_table($name), $field)) {
+                $dbman->add_field(new xmldb_table($name), $field);
+            }
+        }
+        upgrade_plugin_savepoint(true, 2026112901, 'local', 'oksigeniaaty');
+    }
+
     // Any release may change the generated CSS: always point mobilecssurl at the new version, so the app and the CDN
     // refetch the stylesheet. (Campus found 0.5.21 left the 0.5.20 URL in place.)
     local_oksigeniaaty_refresh_appcss();

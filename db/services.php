@@ -68,4 +68,20 @@ $functions = [
         'ajax' => false,
         'services' => [MOODLE_OFFICIAL_MOBILE_SERVICE],
     ],
+    'local_oksigeniaaty_proposal_send' => [
+        'classname' => \local_oksigeniaaty\external\proposal_send::class,
+        'description' => 'A proposal of improvement of a tool, with the picture of its screen.',
+        'type' => 'write',
+        'capabilities' => 'local/oksigeniaaty:propose',
+        'ajax' => true,
+        'loginrequired' => true,
+    ],
+    'local_oksigeniaaty_notes' => [
+        'classname' => \local_oksigeniaaty\external\notes::class,
+        'description' => '«No entiendo algo»: the notes on the pieces of a page, the help of a piece, and pinning notes.',
+        'type' => 'write',
+        'capabilities' => 'local/oksigeniaaty:propose',
+        'ajax' => true,
+        'loginrequired' => true,
+    ],
 ];

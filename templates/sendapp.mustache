@@ -52,7 +52,7 @@
 }}
 <div class="local-oksigeniaaty-send">
     {{^chosen}}
-    <form class="local-oksigeniaaty-send-search" method="get" action="{{searchurl}}" role="search">
+    <form class="local-oksigeniaaty-send-search" data-oks-anchor="sendapp.search" method="get" action="{{searchurl}}" role="search">
         <label class="local-oksigeniaaty-send-ask" for="local-oksigeniaaty-send-q">{{#str}} sendapp:ask, local_oksigeniaaty {{/str}}</label>
         <p class="local-oksigeniaaty-send-lead" id="local-oksigeniaaty-send-qhint">{{searchhint}}</p>
         <div class="local-oksigeniaaty-send-field">
@@ -68,7 +68,7 @@
     <section class="local-oksigeniaaty-send-block" aria-labelledby="local-oksigeniaaty-send-running">
         <h2 class="local-oksigeniaaty-send-title" id="local-oksigeniaaty-send-running">{{#str}} sendapp:running, local_oksigeniaaty {{/str}}</h2>
         <p class="local-oksigeniaaty-send-lead">{{#str}} sendapp:runninghint, local_oksigeniaaty {{/str}}</p>
-        <ul class="local-oksigeniaaty-send-courses">
+        <ul class="local-oksigeniaaty-send-courses" data-oks-anchor="sendapp.courses">
             {{#courses}}<li>{{> local_oksigeniaaty/sendapp_course}}</li>{{/courses}}
         </ul>
     </section>
@@ -132,16 +132,16 @@
             {{/empty}}
             {{^empty}}
             {{#hasphones}}
-            <ul class="local-oksigeniaaty-send-phones" aria-hidden="true">{{#phones}}<li data-state="{{state}}"></li>{{/phones}}</ul>
+            <ul class="local-oksigeniaaty-send-phones" data-oks-anchor="sendapp.bar" aria-hidden="true">{{#phones}}<li data-state="{{state}}"></li>{{/phones}}</ul>
             {{/hasphones}}
             {{^hasphones}}
-            <span class="local-oksigeniaaty-send-bar local-oksigeniaaty-send-bar-big" aria-hidden="true">{{#bar}}<i data-state="{{state}}" style="flex-grow: {{count}}"></i>{{/bar}}</span>
+            <span class="local-oksigeniaaty-send-bar local-oksigeniaaty-send-bar-big" data-oks-anchor="sendapp.bar" aria-hidden="true">{{#bar}}<i data-state="{{state}}" style="flex-grow: {{count}}"></i>{{/bar}}</span>
             {{/hasphones}}
-            <ul class="local-oksigeniaaty-send-legend">
+            <ul class="local-oksigeniaaty-send-legend" data-oks-anchor="sendapp.legend">
                 {{#legend}}<li data-state="{{state}}"><b>{{count}}</b> {{label}}</li>{{/legend}}
             </ul>
             {{#cansendall}}
-            <details class="local-oksigeniaaty-send-all">
+            <details class="local-oksigeniaaty-send-all" data-oks-anchor="sendapp.sendall">
                 <summary class="btn btn-primary btn-lg"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6.5L20.5 7"/></svg> {{sendalltext}}</summary>
                 <div class="local-oksigeniaaty-send-confirm">
                     <p>{{confirmtext}}</p>

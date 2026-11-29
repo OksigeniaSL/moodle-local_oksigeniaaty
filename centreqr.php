@@ -59,12 +59,13 @@ echo html_writer::div(
         'width' => 280,
         'height' => 280,
     ]),
-    'oksigeniaaty-qr my-3'
+    'oksigeniaaty-qr my-3',
+    ['data-oks-anchor' => 'centreqr.code']
 );
 echo html_writer::link(
     new moodle_url('/local/oksigeniaaty/centreqr.php', ['download' => 1, 'sesskey' => sesskey()]),
     get_string('centreqr:download', 'local_oksigeniaaty'),
-    ['class' => 'btn btn-primary']
+    ['class' => 'btn btn-primary', 'data-oks-anchor' => 'centreqr.download']
 );
 echo html_writer::tag('p', get_string('centreqr:hint', 'local_oksigeniaaty'), ['class' => 'text-muted mt-3']);
 echo $OUTPUT->footer();

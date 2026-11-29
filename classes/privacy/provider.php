@@ -35,11 +35,13 @@ use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
 use local_oksigeniaaty\local\loginkey;
 use local_oksigeniaaty\local\mfagate;
+use local_oksigeniaaty\local\notes;
 use local_oksigeniaaty\local\pin;
+use local_oksigeniaaty\local\proposals;
 
 /**
- * The plugin keeps two bits of personal data: the one-time sign-in keys it issues, and the app PIN. Both are the
- * user's own and live in the user context.
+ * The plugin keeps the one-time sign-in keys it issues, the app PIN and, from «Suggestions», what a person proposed and
+ * the notes and helps they pinned or answered. All of it goes with the user's own context.
  */
 class provider implements
     \core_privacy\local\metadata\provider,
@@ -69,6 +71,31 @@ class provider implements
             'timecreated' => 'privacy:metadata:loginkey:timecreated',
         ], 'privacy:metadata:loginkey');
 
+        $collection->add_database_table(proposals::TABLE, [
+            'userid' => 'privacy:metadata:proposal:userid',
+            'body' => 'privacy:metadata:proposal:body',
+            'pageurl' => 'privacy:metadata:proposal:pageurl',
+            'doneby' => 'privacy:metadata:proposal:doneby',
+            'browser' => 'privacy:metadata:proposal:browser',
+            'anchors' => 'privacy:metadata:proposal:anchors',
+            'timecreated' => 'privacy:metadata:proposal:timecreated',
+        ], 'privacy:metadata:proposal');
+        $collection->add_database_table(notes::TABLE, [
+            'userid' => 'privacy:metadata:note:userid',
+            'body' => 'privacy:metadata:note:body',
+            'questions' => 'privacy:metadata:note:questions',
+        ], 'privacy:metadata:note');
+        $collection->add_database_table(notes::HELP, [
+            'userid' => 'privacy:metadata:help:userid',
+            'body' => 'privacy:metadata:help:body',
+        ], 'privacy:metadata:help');
+        $collection->add_external_location_link('proposalreceiver', [
+            'body' => 'privacy:metadata:proposalreceiver:body',
+            'pageurl' => 'privacy:metadata:proposalreceiver:pageurl',
+            'browser' => 'privacy:metadata:proposalreceiver:browser',
+            'image' => 'privacy:metadata:proposalreceiver:image',
+        ], 'privacy:metadata:proposalreceiver');
+
         return $collection;
     }
 
@@ -86,7 +113,7 @@ class provider implements
         [$insql, $params] = $DB->get_in_or_equal(self::KEYSCRIPTS);
         $params[] = $userid;
         $haskey = $DB->record_exists_select('user_private_key', "script $insql AND userid = ?", $params);
-        if ($haspin || $haskey) {
+        if ($haspin || $haskey || self::has_suggestions($userid)) {
             $contextlist->add_user_context($userid);
         }
 
@@ -112,7 +139,7 @@ class provider implements
         [$insql, $params] = $DB->get_in_or_equal(self::KEYSCRIPTS);
         $params[] = $userid;
         $haskey = $DB->record_exists_select('user_private_key', "script $insql AND userid = ?", $params);
-        if ($haspin || $haskey) {
+        if ($haspin || $haskey || self::has_suggestions($userid)) {
             $userlist->add_user($userid);
         }
     }
@@ -158,6 +185,25 @@ class provider implements
                 writer::with_context($context)->export_data(
                     [get_string('privacy:metadata:loginkey', 'local_oksigeniaaty')],
                     (object) ['keys' => $rows]
+                );
+            }
+
+            $proposals = array_values(array_map(fn($one) => [
+                'screen' => (string) $one->screen,
+                'url' => (string) $one->pageurl,
+                'text' => $one->body,
+                'status' => $one->status,
+                'time' => transform::datetime($one->timecreated),
+            ], $DB->get_records(proposals::TABLE, ['userid' => $user->id], 'id')));
+            $notes = array_values(array_map(fn($one) => [
+                'piece' => (string) $one->label,
+                'text' => $one->body,
+                'time' => transform::datetime($one->timecreated),
+            ], $DB->get_records(notes::TABLE, ['userid' => $user->id], 'id')));
+            if ($proposals || $notes) {
+                writer::with_context($context)->export_data(
+                    [get_string('privacy:metadata:proposal', 'local_oksigeniaaty')],
+                    (object) ['proposals' => $proposals, 'notes' => $notes]
                 );
             }
         }
@@ -222,5 +268,42 @@ class provider implements
         [$insql, $params] = $DB->get_in_or_equal(self::KEYSCRIPTS);
         $params[] = $userid;
         $DB->delete_records_select('user_private_key', "script $insql AND userid = ?", $params);
+
+        // Their suggestions go, with their pictures; those they closed stay, without who closed them.
+        foreach ($DB->get_fieldset_select(proposals::TABLE, 'id', 'userid = ?', [$userid]) as $proposalid) {
+            get_file_storage()->delete_area_files(
+                \context_system::instance()->id,
+                'local_oksigeniaaty',
+                proposals::AREA,
+                (int) $proposalid
+            );
+        }
+        $DB->delete_records(proposals::TABLE, ['userid' => $userid]);
+        $DB->set_field(proposals::TABLE, 'doneby', null, ['doneby' => $userid]);
+        // The notes they pinned or answered stay for the centre, without who; their questions leave the notes.
+        $DB->set_field(notes::TABLE, 'userid', null, ['userid' => $userid]);
+        $DB->set_field(notes::HELP, 'userid', null, ['userid' => $userid]);
+        foreach ($DB->get_records_select(notes::TABLE, 'questions IS NOT NULL') as $note) {
+            $questions = (array) json_decode((string) $note->questions, true);
+            $kept = array_values(array_filter($questions, fn($q) => (int) ($q['userid'] ?? 0) !== $userid));
+            if (count($kept) !== count($questions)) {
+                $DB->set_field(notes::TABLE, 'questions', json_encode($kept, JSON_UNESCAPED_UNICODE), ['id' => $note->id]);
+            }
+        }
+    }
+
+    /**
+     * Whether a person has something in «Suggestions»: what they proposed or closed, or a note or help they pinned.
+     *
+     * @param int $userid The user id.
+     * @return bool
+     */
+    private static function has_suggestions(int $userid): bool {
+        global $DB;
+
+        return $DB->record_exists_select(proposals::TABLE, 'userid = ? OR doneby = ?', [$userid, $userid])
+            || $DB->record_exists(notes::TABLE, ['userid' => $userid])
+            || $DB->record_exists(notes::HELP, ['userid' => $userid])
+            || $DB->record_exists_select(notes::TABLE, $DB->sql_like('questions', '?'), ['%"userid":' . $userid . '%']);
     }
 }

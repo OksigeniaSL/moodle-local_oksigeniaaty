@@ -401,3 +401,50 @@ function local_oksigeniaaty_h5pinapp_changed(): void {
 function local_oksigeniaaty_status_checks(): array {
     return [new \local_oksigeniaaty\check\appready(), new \local_oksigeniaaty\check\loginform()];
 }
+
+/**
+ * Serves the picture of a suggestion (the kit «Suggestions»), only to whoever reads the suggestions.
+ *
+ * @param stdClass $course Not used.
+ * @param stdClass|null $cm Not used.
+ * @param context $context The context of the file (the system).
+ * @param string $filearea The area of the pictures of the suggestions.
+ * @param array $args The suggestion, then the path and the name.
+ * @param bool $forcedownload Whether to force the download.
+ * @param array $options More options.
+ * @return bool False if it cannot be sent.
+ */
+function local_oksigeniaaty_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
+    global $USER;
+    if ($context->contextlevel != CONTEXT_SYSTEM || $filearea !== \local_oksigeniaaty\local\proposals::AREA) {
+        return false;
+    }
+    require_login();
+    if (!\local_oksigeniaaty\local\proposals::can_read_id((int)$USER->id, (int)$args[0])) {
+        return false;
+    }
+    $itemid = (int)array_shift($args);
+    $file = get_file_storage()->get_file($context->id, 'local_oksigeniaaty', $filearea, $itemid, '/', array_pop($args));
+    if (!$file || $file->is_directory()) {
+        return false;
+    }
+    send_stored_file($file, 0, 0, $forcedownload, ['cacheability' => 'private'] + $options);
+}
+
+/**
+ * The help of each named piece of this plugin's pages, for «I don't understand something» (the common kit): what a
+ * person who rounds that piece reads first, before asking.
+ *
+ * @return array The name of the piece (its data-oks-anchor) => its help (cadena, a string of this plugin).
+ */
+function local_oksigeniaaty_oks_ayudas(): array {
+    return [
+        'sendapp.search' => ['cadena' => 'help:sendapp:search'],
+        'sendapp.badge' => ['cadena' => 'help:sendapp:badge'],
+        'sendapp.bar' => ['cadena' => 'help:sendapp:bar'],
+        'sendapp.legend' => ['cadena' => 'help:sendapp:bar'],
+        'sendapp.sendall' => ['cadena' => 'help:sendapp:sendall'],
+        'centreqr.code' => ['cadena' => 'help:centreqr:code'],
+        'centreqr.download' => ['cadena' => 'centreqr:hint'],
+    ];
+}

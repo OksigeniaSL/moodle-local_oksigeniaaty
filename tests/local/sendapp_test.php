@@ -421,7 +421,7 @@ final class sendapp_test extends \advanced_testcase {
         $html = $output->render_from_template('local_oksigeniaaty/sendapp', $page);
         $this->assertStringContainsString('name="resetpin"', $html);
         $this->assertStringContainsString('name="confirm"', $html);
-        $this->assertStringContainsString('<details class="local-oksigeniaaty-send-all">', $html);
+        $this->assertStringContainsString('<details class="local-oksigeniaaty-send-all" data-oks-anchor="sendapp.sendall">', $html);
         $this->assertStringNotContainsString('name="mode"', $html);
 
         $whole = (new \local_oksigeniaaty\output\sendapp($view, $rows, $here, linkroster::WAITING))->export_for_template($output);
