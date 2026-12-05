@@ -108,6 +108,33 @@ final class familyaccount_test extends \advanced_testcase {
     }
 
     /**
+     * The account the app makes for an adult carries the name they go by, now and when they change it, so that every
+     * notice greets them by it; a real account of the site is never renamed. The home greets by it too.
+     */
+    public function test_name_they_go_by(): void {
+        global $DB;
+        if (!method_exists(family::class, 'call_name')) {
+            $this->markTestSkipped('Oksigenia Family before 0.3.48.');
+        }
+        [, $adult] = $this->claimed();
+        family::update_adult((int) $adult->id, ['usename' => 'Anita']);
+        $userid = familyaccount::ensure((int) $adult->id);
+        $this->assertSame('Anita', $DB->get_field('user', 'firstname', ['id' => $userid]));
+
+        family::update_adult((int) $adult->id, ['usename' => 'Mavi']);
+        $this->assertSame('Mavi', $DB->get_field('user', 'firstname', ['id' => $userid]));
+        family::update_adult((int) $adult->id, ['usename' => '']);
+        $this->assertSame('Ana', $DB->get_field('user', 'firstname', ['id' => $userid]));
+
+        $real = $this->getDataGenerator()->create_user(['firstname' => 'Raquel María', 'lastname' => 'Rey']);
+        family::set_adult_user((int) $adult->id, (int) $real->id);
+        family::update_adult((int) $adult->id, ['usename' => 'Raquel']);
+        $this->assertSame('Raquel María', $DB->get_field('user', 'firstname', ['id' => $real->id]));
+        $this->assertFalse(familyaccount::rename((int) $adult->id));
+        $this->assertSame('Raquel', family::use_name_of_user((int) $real->id));
+    }
+
+    /**
      * An adult the school's data brought is told nothing until they are in: neither the link opened nor the account made
      * wakes them; coming into the app does, and so does the home for whoever was in already. A real account is left alone.
      */

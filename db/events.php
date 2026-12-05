@@ -41,4 +41,9 @@ $observers = [
         'eventname' => '\local_oksigeniafamily\event\adult_removed',
         'callback' => '\local_oksigeniaaty\observer::family_adult_removed',
     ],
+    // The account the app made for an adult carries the name they go by, which greets them everywhere.
+    [
+        'eventname' => '\local_oksigeniafamily\event\adult_updated',
+        'callback' => '\local_oksigeniaaty\observer::family_adult_updated',
+    ],
 ];

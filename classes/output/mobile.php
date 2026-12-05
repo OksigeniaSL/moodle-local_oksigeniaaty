@@ -118,6 +118,9 @@ class mobile {
             'saludo' => [
                 'hello' => $name !== '' ? get_string('home:greeting', 'local_oksigeniaaty', $name)
                     : get_string('home:hello', 'local_oksigeniaaty'),
+                // A touch on the greeting: «What should we call you?», on the family's page (Oksigenia Family 0.3.48).
+                'nameurl' => self::name_page(),
+                'namechange' => get_string('family:namechange', 'local_oksigeniaaty'),
                 'day' => trim(userdate(time(), get_string('family:saludoday', 'local_oksigeniaaty'))),
             ],
             'childrenheading' => get_string('family:children', 'local_oksigeniaaty'),
@@ -1011,13 +1014,39 @@ JS;
     }
 
     /**
-     * The first name to greet the user by, or '' when there is none worth saying: an empty one, or a word that stands for
-     * a role or a test account ("Student", the site's names of its roles, the username) rather than a person.
+     * Where an adult of a family says the name they go by, when the family plugin has the page.
+     *
+     * @return string
+     */
+    private static function name_page(): string {
+        global $CFG;
+
+        $family = '\\local_oksigeniafamily\\api';
+        if (!method_exists($family, 'use_name_of_user') || !file_exists($CFG->dirroot . '/local/oksigeniafamily/name.php')) {
+            return '';
+        }
+
+        return (new \moodle_url('/local/oksigeniafamily/name.php'))->out(false);
+    }
+
+    /**
+     * The name to greet the user by: the one they go by (in Oksigenia Family, or the account's alternate name), or else
+     * the first name; '' when there is none worth saying: an empty one, or a word that stands for a role or a test
+     * account ("Student", the site's names of its roles, the username) rather than a person.
      *
      * @param \stdClass $user The user.
      * @return string
      */
     private static function greeting_name(\stdClass $user): string {
+        // The name they go by: the one they gave as an adult of a family (Oksigenia Family 0.3.48 and later), or the
+        // account's alternate name, which the school may fill for its staff («Mavi», «Fran»).
+        $family = '\local_oksigeniafamily\api';
+        $use = method_exists($family, 'use_name_of_user')
+            ? $family::use_name_of_user((int) $user->id)
+            : trim((string) ($user->alternatename ?? ''));
+        if ($use !== '') {
+            return format_string($use);
+        }
         $name = trim(format_string((string) $user->firstname));
         if ($name === '') {
             return '';

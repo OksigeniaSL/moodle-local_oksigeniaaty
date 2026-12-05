@@ -64,6 +64,17 @@ class observer {
     }
 
     /**
+     * An adult of a family changed: the account the app made for them takes the name they go by (Oksigenia Family 0.3.48
+     * and later), so that every notice of the site greets them by it.
+     *
+     * @param \core\event\base $event The event.
+     * @return void
+     */
+    public static function family_adult_updated(\core\event\base $event): void {
+        \local_oksigeniaaty\local\familyaccount::rename((int) $event->objectid);
+    }
+
+    /**
      * A deleted account: its PIN goes too, as nobody can sign in with it any more.
      *
      * @param \core\event\user_deleted $event The event.

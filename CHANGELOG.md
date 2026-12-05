@@ -5,6 +5,14 @@ All notable changes to `local_oksigeniaaty` are listed here. The format follows
 
 ## [Unreleased]
 
+### Added (0.6.8-dev)
+
+- The home greets by the name the person goes by: the one they gave as an adult of a family (Oksigenia Family 0.3.48),
+  or the account's alternate name, which the school may fill for its staff («Mavi», «Fran»). A family's greeting opens
+  «What should we call you?», to change it.
+- The account the app makes for an adult of a family carries that name, now and whenever it changes, so that every
+  notice of the site greets them by it. A real account of the site is never renamed.
+
 ### Changed (0.6.7-dev)
 
 - «Your work» on the app's home says how many things are waiting, not that something is: with the dashboard block of

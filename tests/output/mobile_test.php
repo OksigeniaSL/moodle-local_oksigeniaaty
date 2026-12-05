@@ -73,7 +73,8 @@ final class mobile_test extends \advanced_testcase {
 
         $generator = $this->getDataGenerator();
         $course = $generator->create_course(['fullname' => '{{ course }} @let c = 1;', 'shortname' => '{{ short }}']);
-        $student = $generator->create_and_enrol($course, 'student', ['firstname' => '@let f = 1;']);
+        // The generator fills the alternate name at random, which the home would greet by.
+        $student = $generator->create_and_enrol($course, 'student', ['firstname' => '@let f = 1;', 'alternatename' => '']);
         $this->setAdminUser();
         $generator->create_event([
             'name' => '{{ event }} @if (a)', 'courseid' => $course->id, 'eventtype' => 'course', 'timestart' => time() + DAYSECS,
@@ -192,11 +193,16 @@ final class mobile_test extends \advanced_testcase {
         set_config('homeintro', 'Your week at a glance', 'local_oksigeniaaty');
 
         $generator = $this->getDataGenerator();
-        $this->setUser($generator->create_user(['firstname' => 'Lucía']));
+        $this->setUser($generator->create_user(['firstname' => 'Lucía', 'alternatename' => '']));
         $html = self::home();
         $this->assertStringContainsString('<section class="aty-franja">', $html);
         $this->assertStringContainsString('<img class="aty-franja-logo" src="https://example.org/logo.svg" alt="">', $html);
         $this->assertStringContainsString('>' . get_string('home:greeting', 'local_oksigeniaaty', 'Lucía') . '<', $html);
+        // The name they go by, as the school gave it in the account's alternate name: «Mavi», not «María Isabel».
+        $this->setUser($generator->create_user(['firstname' => 'María Isabel', 'alternatename' => 'Mavi']));
+        $this->assertStringContainsString('>' . get_string('home:greeting', 'local_oksigeniaaty', 'Mavi') . '<', self::home());
+        $this->setUser($generator->create_user(['firstname' => 'Lucía', 'alternatename' => '']));
+        $html = self::home();
         $this->assertStringContainsString('<p class="aty-franja-dia">', $html);
         $this->assertStringNotContainsString('aty-hero', $html);
         $this->assertStringNotContainsString('Academia Ejemplo', $html);
@@ -209,7 +215,7 @@ final class mobile_test extends \advanced_testcase {
             ['firstname' => 'app.alumno', 'username' => 'app.alumno'],
         ];
         foreach ($placeholders as $fields) {
-            $this->setUser($generator->create_user($fields));
+            $this->setUser($generator->create_user($fields + ['alternatename' => '']));
             $html = self::home();
             $this->assertStringContainsString($hello, $html);
             $this->assertStringNotContainsString(get_string('home:greeting', 'local_oksigeniaaty', $fields['firstname']), $html);

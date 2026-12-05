@@ -148,7 +148,8 @@ class familyaccount {
             'password' => AUTH_PASSWORD_NOT_CACHED,
             'confirmed' => 1,
             'mnethostid' => $CFG->mnet_localhost_id,
-            'firstname' => (string) $adult->firstname,
+            // The name they go by, or the first name of the school's data (Oksigenia Family 0.3.48 and later).
+            'firstname' => self::call_name($adult),
             // Moodle sends an account with no surname or no address to fill in its profile, which this one cannot do.
             'lastname' => (string) $adult->lastname !== ''
                 ? (string) $adult->lastname
@@ -163,6 +164,44 @@ class familyaccount {
         \local_oksigeniafamily\api::set_adult_user($adultid, (int) $userid);
 
         return (int) $userid;
+    }
+
+    /**
+     * What the account made here calls an adult: the name they go by, as Oksigenia Family says it, or the first name.
+     *
+     * @param \stdClass $adult The adult record.
+     * @return string
+     */
+    private static function call_name(\stdClass $adult): string {
+        $family = '\local_oksigeniafamily\api';
+        $name = method_exists($family, 'call_name') ? $family::call_name($adult) : trim((string) $adult->firstname);
+
+        return \core_text::substr($name, 0, 100);
+    }
+
+    /**
+     * The account made here for an adult takes the name they go by, when it changed. A real account of the site is
+     * never touched: its person names it.
+     *
+     * @param int $adultid The adult.
+     * @return bool Whether it changed.
+     */
+    public static function rename(int $adultid): bool {
+        global $CFG, $DB;
+        require_once($CFG->dirroot . '/user/lib.php');
+
+        $adult = $DB->get_record('local_oksigeniafamily_adult', ['id' => $adultid]);
+        $user = $adult && $adult->userid ? \core_user::get_user((int) $adult->userid) : null;
+        if (!$user || !empty($user->deleted) || !self::is_own($user)) {
+            return false;
+        }
+        $name = self::call_name($adult);
+        if ($name === '' || $name === (string) $user->firstname) {
+            return false;
+        }
+        user_update_user((object) ['id' => (int) $user->id, 'firstname' => $name], false, true);
+
+        return true;
     }
 
     /**

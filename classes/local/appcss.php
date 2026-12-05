@@ -403,6 +403,9 @@ button.aty-atajo { border: 0; font-family: inherit; font-size: inherit; }
 .aty-saludo { display: flex; flex-wrap: wrap; gap: 2px 10px; margin: 2px 4px 0; color: var(--ion-text-color); font-size: .95rem;
     font-weight: 800; }
 .aty-saludo-dia { color: var(--ion-color-medium); font-weight: 600; }
+/* The greeting of a family opens «What should we call you?»: the name, with a small pencil, as text and not a button. */
+.aty-saludo-nombre { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: inherit; text-decoration: none; }
+.aty-saludo-nombre ion-icon { width: 13px; height: 13px; color: var(--ion-color-medium); }
 
 /* What asks to do something has its own mark, apart from what only tells: its date filled with the brand, a word over
    the name of what it is («Firma») in the brand's colour, and its button. What only tells has none of them. */
