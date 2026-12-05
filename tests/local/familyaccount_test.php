@@ -135,6 +135,31 @@ final class familyaccount_test extends \advanced_testcase {
     }
 
     /**
+     * An account the app made that two adults with different names share (two parents with one e-mail) keeps its name;
+     * the same person in two households, with the same name in both, still takes it.
+     */
+    public function test_shared_account_keeps_its_name(): void {
+        global $DB;
+        if (!method_exists(family::class, 'call_name')) {
+            $this->markTestSkipped('Oksigenia Family before 0.3.48.');
+        }
+        [, $adult] = $this->claimed();
+        $userid = familyaccount::ensure((int) $adult->id);
+        $luis = family::add_adult((int) $adult->familyid, ['firstname' => 'Luis', 'lastname' => 'Rey']);
+        family::set_adult_user($luis, $userid);
+
+        family::update_adult((int) $adult->id, ['usename' => 'Anita']);
+        $this->assertSame('Ana', $DB->get_field('user', 'firstname', ['id' => $userid]));
+        $this->assertFalse(familyaccount::rename((int) $adult->id));
+
+        // Luis turns out to be Ana in another household: the same name in both, and the account takes it.
+        $other = family::create_family();
+        $DB->set_field('local_oksigeniafamily_adult', 'familyid', $other, ['id' => $luis]);
+        family::update_adult($luis, ['firstname' => 'Ana', 'usename' => 'Anita']);
+        $this->assertSame('Anita', $DB->get_field('user', 'firstname', ['id' => $userid]));
+    }
+
+    /**
      * An adult the school's data brought is told nothing until they are in: neither the link opened nor the account made
      * wakes them; coming into the app does, and so does the home for whoever was in already. A real account is left alone.
      */

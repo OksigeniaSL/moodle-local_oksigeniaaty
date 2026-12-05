@@ -5,6 +5,15 @@ All notable changes to `local_oksigeniaaty` are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed (0.6.10-dev)
+
+- The home greets by the name a person goes by only with Oksigenia Family 0.3.49 or later: 0.3.48 took any account's
+  alternate name, students' too. Family is still not required: without it, the first name, as before.
+- An account the app made that two adults with different names share (two parents with one e-mail) keeps its name: it
+  was renamed for one and then for the other. The same person in two households, with one name in both, still takes it.
+- Renaming the app's account of a family uses `\core_user::update_user()` on Moodle 5.3, which warned about the old
+  function.
+
 ### Fixed (0.6.9-dev)
 
 - The home no longer greets a student by what they wrote in their alternate name: it takes it only as Oksigenia Family

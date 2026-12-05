@@ -181,7 +181,8 @@ class familyaccount {
 
     /**
      * The account made here for an adult takes the name they go by, when it changed. A real account of the site is
-     * never touched: its person names it.
+     * never touched: its person names it. Nor is one that two adults with different names share (two parents with one
+     * e-mail, four in the aula on 5 December 2026): renaming it for one would rename it for the other.
      *
      * @param int $adultid The adult.
      * @return bool Whether it changed.
@@ -199,7 +200,20 @@ class familyaccount {
         if ($name === '' || $name === (string) $user->firstname) {
             return false;
         }
-        user_update_user((object) ['id' => (int) $user->id, 'firstname' => $name], false, true);
+        // The same person in two households has the same name in both (name.php gives it to all their records).
+        $sharing = $DB->get_records('local_oksigeniafamily_adult', ['userid' => (int) $user->id, 'status' => 'active']);
+        foreach ($sharing as $other) {
+            if ((int) $other->id !== $adultid && self::call_name($other) !== $name) {
+                return false;
+            }
+        }
+        // Moodle 5.3 moved it, and warns on the old function; 4.5 only has the function.
+        $changes = (object) ['id' => (int) $user->id, 'firstname' => $name];
+        if (method_exists(\core_user::class, 'update_user')) {
+            \core_user::update_user($changes, false, true);
+        } else {
+            user_update_user($changes, false, true);
+        }
 
         return true;
     }

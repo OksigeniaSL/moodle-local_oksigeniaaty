@@ -206,6 +206,12 @@ final class mobile_test extends \advanced_testcase {
             $this->setUser($generator->create_and_enrol($course, 'editingteacher', $mavi));
             $said = '>' . get_string('home:greeting', 'local_oksigeniaaty', 'Mavi') . '<';
             $this->assertStringContainsString($said, self::home());
+            // A Family older than 0.3.49 took any account's alternate name: with one of those, the first name.
+            $version = get_config('local_oksigeniafamily', 'version');
+            set_config('version', 2026120503, 'local_oksigeniafamily');
+            $said = '>' . get_string('home:greeting', 'local_oksigeniaaty', 'María Isabel') . '<';
+            $this->assertStringContainsString($said, self::home());
+            set_config('version', $version, 'local_oksigeniafamily');
             $alexia = ['firstname' => 'Alexia', 'alternatename' => 'odio mates'];
             $this->setUser($generator->create_and_enrol($course, 'student', $alexia));
             $said = '>' . get_string('home:greeting', 'local_oksigeniaaty', 'Alexia') . '<';

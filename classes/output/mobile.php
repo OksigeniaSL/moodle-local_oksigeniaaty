@@ -40,6 +40,9 @@ class mobile {
     /** @var int The most courses the home lists when the app has no tab "My courses"; "See all" leads to the rest. */
     private const HOME_COURSES = 8;
 
+    /** @var int The first Oksigenia Family whose name a person goes by can be trusted for the greeting (0.3.49-dev). */
+    private const FAMILY_NAMES = 2026120504;
+
     /**
      * The home tab of the site: a low band of the brand with the greeting and a line that says the day, the children of an
      * adult of a family, "Today" first (what is about to start, with "Join"; what there is to do; what is left of today),
@@ -1053,11 +1056,13 @@ JS;
      * @return string
      */
     private static function greeting_name(\stdClass $user): string {
-        // The name they go by, as Oksigenia Family says it (0.3.48 and later): the one they gave as an adult of a family, or
-        // the account's alternate name, which the school may fill for its staff («Mavi»), never a student's. Without
-        // Family, not the alternate name: students write anything in it on their profile.
+        // The name they go by, as Oksigenia Family says it: the one they gave as an adult of a family, or the account's
+        // alternate name, which the school may fill for its staff («Mavi»), never a student's. Without Family, not the
+        // alternate name: students write anything in it on their profile. Family 0.3.48 took it from any account, so
+        // only 0.3.49 (2026120504) and later; Aty works without Family, so it is not a dependency.
         $family = '\local_oksigeniafamily\api';
-        $use = method_exists($family, 'use_name_of_user') ? $family::use_name_of_user((int) $user->id) : '';
+        $recent = (int) get_config('local_oksigeniafamily', 'version') >= self::FAMILY_NAMES;
+        $use = $recent && method_exists($family, 'use_name_of_user') ? $family::use_name_of_user((int) $user->id) : '';
         if ($use !== '') {
             return format_string($use);
         }
