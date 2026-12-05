@@ -288,19 +288,38 @@ button.aty-atajo { border: 0; font-family: inherit; font-size: inherit; }
 .aty-puerta { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 12px; border-radius: 14px;
     background: var(--ion-item-background, var(--ion-background-color)); color: var(--ion-text-color);
     text-decoration: none; box-shadow: var(--aty-card-shadow); }
-.aty-puertas .aty-puerta:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.aty-puertas > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* A door and its number: the number is a link of its own, so it sits on the door's corner, beside it in the page. */
+.aty-puerta-caja { position: relative; display: flex; min-width: 0; }
+.aty-puerta-caja > .aty-puerta { flex: 1 1 auto; }
 :root.dark .aty-puerta, :root .dark .aty-puerta { box-shadow: none; outline: 1px solid rgba(255, 255, 255, .08); }
 .aty-puerta-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
 .aty-puerta .aty-servicio-logo { width: 40px; height: 40px; border-radius: 11px; }
 .aty-puerta .aty-servicio-logo img { width: 26px; height: 26px; }
-/* Something waiting: a dot, as a ring; filled, in the colour of danger and bigger, when something is urgent. Not by the
-   colour alone, and not a number: the block counts lines, and one line may be many things. */
+/* Something waiting, with a block older than 0.5.0, which counts lines and not things: a dot, as a ring; filled, in the
+   colour of danger and bigger, when something is urgent. Not by the colour alone. */
 .aty-puerta-punto { flex: 0 0 auto; box-sizing: border-box; width: 14px; height: 14px; margin: 4px;
     border: 3px solid var(--primary); border-radius: 50%; }
 :root.dark .aty-puerta-punto, :root .dark .aty-puerta-punto { border-color: var(--ion-text-color); }
 .aty-puerta.aty-urgent .aty-puerta-punto, :root.dark .aty-puerta.aty-urgent .aty-puerta-punto,
 :root .dark .aty-puerta.aty-urgent .aty-puerta-punto { width: 18px; height: 18px; margin: 2px;
     border-color: var(--ion-color-danger); background: var(--ion-color-danger); }
+/* How many things are waiting (the block's 0.5.0): a number in a ring, as the dot; filled, in the colour of danger, when
+   something is urgent. On a door's corner it opens the first thing, so it takes a whole finger, beyond what it draws. */
+.aty-globito { box-sizing: border-box; display: inline-grid; place-items: center; min-width: 28px; height: 28px;
+    padding: 0 8px; border: 2px solid var(--primary); border-radius: 999px;
+    background: var(--ion-item-background, var(--ion-background-color)); color: var(--ion-text-color);
+    font-size: .85rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; text-decoration: none; }
+:root.dark .aty-globito, :root .dark .aty-globito { border-color: var(--ion-text-color); }
+.aty-globito.aty-globito-urgente, :root.dark .aty-globito.aty-globito-urgente, :root .dark .aty-globito.aty-globito-urgente {
+    border-color: var(--ion-color-danger); background: var(--ion-color-danger); color: var(--ion-color-danger-contrast, white); }
+.aty-puerta-caja > .aty-globito { position: absolute; top: 18px; right: 12px; }
+.aty-puerta-caja > .aty-globito::before { content: ""; position: absolute; inset: -8px; }
+.aty-puerta-abierta-cab .aty-globito { flex: 0 0 auto; }
+/* On a shortcut, smaller, after its name; and a new function of the service, said in words. */
+.aty-atajo .aty-globito { min-width: 22px; height: 22px; padding: 0 6px; border-width: 1.5px; font-size: .75rem; }
+.aty-nuevo { padding: 2px 7px; border: 1.5px solid currentColor; border-radius: 999px; font-size: .72rem; font-weight: 800;
+    line-height: 1.2; }
 /* A service that did not answer: nothing and not knowing are not the same. A question mark where the dot goes, a broken
    outline and, in the ink of the text, since when. Not by the colour alone, and no colour of danger: it is not known. */
 .aty-duda { flex: 0 0 auto; box-sizing: border-box; display: inline-grid; place-items: center; width: 24px; height: 24px;

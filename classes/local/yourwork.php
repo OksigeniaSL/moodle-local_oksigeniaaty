@@ -29,6 +29,12 @@ namespace local_oksigeniaaty\local;
  * Nothing and not knowing are not the same: a service that does not answer keeps its door, which says since when, and has
  * its line among what is waiting (from the block's 0.3.0). That line counts nothing: how many things there are is not known.
  *
+ * How many things wait, and not how many lines: «54 families without an answer» is one line and 54 things. From the block's
+ * 0.5.0 (contract 3) each line says how many things it is (0: it adds nothing), a door the sum of its lines, as the
+ * block's bubble says it («99+» past 99), and the first of them, and a shortcut what waits behind it and whether it is
+ * new; a door then has a number that opens the most pressing thing. With an older block, every line is one thing and a
+ * door has a dot.
+ *
  * @package    local_oksigeniaaty
  * @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -166,16 +172,21 @@ class yourwork {
         $unknown = array_values(array_filter($alerts, fn(array $alert): bool => $alert['unknown']));
         $urgent = array_values(array_filter($alerts, fn(array $alert): bool => $alert['urgent']));
         $others = array_values(array_filter($alerts, fn(array $alert): bool => !$alert['urgent'] && !$alert['unknown']));
-        $known = count($urgent) + count($others);
-        $shown = array_merge(array_slice($urgent, 0, self::HOME_URGENT), $unknown);
-        $shown = array_merge($shown, array_slice($others, 0, max(0, self::HOME_ALERTS - count($shown))));
-        $more = count($alerts) - count($shown);
-        $beyond = max(0, $known - self::ALL_ALERTS);
+        $top = array_merge(array_slice($urgent, 0, self::HOME_URGENT), $unknown);
+        $room = max(0, self::HOME_ALERTS - count($top));
+        $shown = array_merge($top, array_slice($others, 0, $room));
+        $hidden = array_merge(array_slice($urgent, self::HOME_URGENT), array_slice($others, $room));
+        // The lines that say how many more count things, as the doors do, not lines; lines that count nothing of their own
+        // still say that something waits, as in the block's bubble.
+        $things = fn(array $list): int => (int) array_sum(array_column($list, 'count')) ?: count($list);
         $listed = [];
-        $room = self::ALL_ALERTS;
+        $beyond = [];
+        $left = self::ALL_ALERTS;
         foreach ($alerts as $alert) {
-            if ($alert['unknown'] || $room-- > 0) {
+            if ($alert['unknown'] || $left-- > 0) {
                 $listed[] = $alert;
+            } else {
+                $beyond[] = $alert;
             }
         }
         // The doors with something urgent first, then those that did not answer, then those with something waiting, then the
@@ -186,23 +197,27 @@ class yourwork {
         $doors = array_values($doors);
 
         return [
-            'total' => $known,
+            'total' => $things(array_merge($urgent, $others)),
             'unsure' => (bool) $unknown,
             'alerts' => $listed,
             'hasalerts' => (bool) $alerts,
             // Past what «See all» shows, the whole list is the dashboard's block, on the web.
-            'beyondlabel' => $beyond ? template::inert(get_string('yourwork:moreweb', 'local_oksigeniaaty', $beyond)) : '',
+            'beyondlabel' => $beyond
+                ? template::inert(get_string('yourwork:moreweb', 'local_oksigeniaaty', $things($beyond)))
+                : '',
             'beyondurl' => template::inert($CFG->wwwroot . '/my/', true),
             'shown' => $shown,
             'hasshown' => (bool) $shown,
-            'morelabel' => $more ? template::inert(get_string('yourwork:more', 'local_oksigeniaaty', $more)) : '',
+            'morelabel' => $hidden
+                ? template::inert(get_string('yourwork:more', 'local_oksigeniaaty', $things($hidden)))
+                : '',
             'moreurgent' => count($urgent) > self::HOME_URGENT,
             'doors' => $doors,
             // One door only, with something waiting: its lines go inside it (mobile_home_work), not in a list over it that
             // says the same thing.
             'single' => count($doors) === 1 && (bool) $shown,
             // «See all» only when it has something the home has not: more alerts, or a service's shortcuts.
-            'hasmore' => $more > 0 || (bool) array_filter(array_column($doors, 'hasactions')),
+            'hasmore' => (bool) $hidden || (bool) array_filter(array_column($doors, 'hasactions')),
             'components' => array_values(array_unique(array_column($doors, 'component'))),
         ];
     }
@@ -210,7 +225,8 @@ class yourwork {
     /**
      * A door into a service.
      *
-     * @param array $door As the board gives it: component, title, url, status, icon, alertcount, urgent, silent, actions.
+     * @param array $door As the board gives it: component, title, url, status, icon, alertcount, urgent, silent, actions
+     *     (label, url, and from the block's 0.5.0 count and isnew), and from the block's 0.5.0 badge and badgeurl.
      * @return array|null
      */
     private static function door(array $door): ?array {
@@ -224,29 +240,68 @@ class yourwork {
             $label = is_array($action) ? trim((string) ($action['label'] ?? '')) : '';
             $to = is_array($action) ? self::target($action['url'] ?? '') : null;
             if ($label !== '' && $to !== null) {
-                $actions[] = template::inert(['label' => $label]) + $to;
+                $waiting = max(0, (int) ($action['count'] ?? 0));
+                $actions[] = template::inert([
+                    'label' => $label,
+                    // What the bubble shows, as the block says it, and what it says whole to screen readers.
+                    'countshown' => $waiting ? self::shown($action['countlabel'] ?? '', $waiting) : '',
+                    'countlabel' => $waiting ? get_string('yourwork:actioncount', 'local_oksigeniaaty', $waiting) : '',
+                ]) + $to + [
+                    'count' => $waiting,
+                    'hascount' => $waiting > 0,
+                    'isnew' => !empty($action['isnew']),
+                ];
             }
         }
-        // How many lines of alerts, not how many things: «4 pupils without a menu» is one line. The contract does not say
-        // how many things each line is, so the door shows a dot, not a number that would say less than there is.
+        // How many lines of alerts: «4 pupils without a menu» is one line.
         $count = max(0, (int) ($door['alertcount'] ?? 0));
         $urgent = !empty($door['urgent']);
         $silent = !empty($door['silent']);
         $status = trim((string) ($door['status'] ?? ''));
+        // How many things: the block's 0.5.0 says it (badge), with the first of them (badgeurl), which the number opens, and
+        // what that first one is (badgetitle). An older block does not, and a number of lines would say less than there
+        // is: a dot, then.
+        $badge = !$silent && is_numeric($door['badge'] ?? null) ? max(0, (int) $door['badge']) : 0;
+        $badgeto = $badge ? self::target($door['badgeurl'] ?? '') : null;
+        $name = self::name($title);
+        $badgetitle = $badge ? trim((string) ($door['badgetitle'] ?? '')) : '';
+        $urgentword = get_string('yourwork:urgent', 'local_oksigeniaaty');
 
         return template::inert([
-            'title' => self::name($title),
+            'title' => $name,
             'status' => self::joined($status),
             'statusshort' => self::short($status),
             'alertlabel' => $count > 0
                 ? get_string($urgent ? 'yourwork:alertdoturgent' : 'yourwork:alertdot', 'local_oksigeniaaty')
                 : '',
+            'badgeshown' => $badge ? self::shown($door['badgelabel'] ?? '', $badge) : '',
+            'badgelabel' => $badge
+                ? get_string(
+                    $urgent ? 'yourwork:badgeurgent' : 'yourwork:badge',
+                    'local_oksigeniaaty',
+                    (object) ['count' => $badge, 'service' => $name]
+                )
+                : '',
+            // The number that opens the first thing says which it is, as the block's title does.
+            'badgelinklabel' => $badgetitle !== ''
+                ? ($urgent ? $urgentword . ' ' : '') . $badgetitle
+                : ($badge
+                    ? get_string(
+                        $urgent ? 'yourwork:badgeurgent' : 'yourwork:badge',
+                        'local_oksigeniaaty',
+                        (object) ['count' => $badge, 'service' => $name]
+                    )
+                    : ''),
             'silentlabel' => $silent ? get_string('yourwork:silent', 'local_oksigeniaaty') : '',
         ]) + [
             'component' => (string) ($door['component'] ?? ''),
             'icon' => template::inert(self::icon($door['icon'] ?? ''), true),
             'alertcount' => $count,
             'hasalerts' => $count > 0,
+            'dot' => $count > 0 && !$badge,
+            'badge' => $badge,
+            'hasbadge' => $badge > 0,
+            'badgeto' => $badgeto,
             'urgent' => $urgent,
             'silent' => $silent,
             'actions' => $actions,
@@ -258,7 +313,8 @@ class yourwork {
      * A line of what is waiting to be sorted out: what, and of which service. When it is due only orders the list, as in
      * the block: it may be a time gone by (the oldest of the late books), and the text already says the hour that matters.
      *
-     * @param array $alert As the board gives it: text, url, urgent, unknown (its service did not answer), service, serviceicon.
+     * @param array $alert As the board gives it: text, url, urgent, unknown (its service did not answer), service, serviceicon,
+     *     and from the block's 0.5.0 count (how many things the line is; one without it).
      * @return array|null
      */
     private static function alert(array $alert): ?array {
@@ -278,6 +334,9 @@ class yourwork {
             'icon' => template::inert(self::icon($alert['serviceicon'] ?? ''), true),
             'urgent' => !$unknown && !empty($alert['urgent']),
             'unknown' => $unknown,
+            // How many things the line is: one when the block does not say (older than 0.5.0); none when it says 0, or when
+            // its service did not answer and nothing is known.
+            'count' => $unknown ? 0 : (is_numeric($alert['count'] ?? null) ? max(0, (int) $alert['count']) : 1),
         ] + $target;
     }
 
@@ -352,6 +411,19 @@ class yourwork {
         }
 
         return $short;
+    }
+
+    /**
+     * What a bubble shows: as the block says it («99+» past 99), or the number when it does not say it.
+     *
+     * @param mixed $label What the block gave.
+     * @param int $count The number.
+     * @return string
+     */
+    private static function shown($label, int $count): string {
+        $label = is_scalar($label) ? trim((string) $label) : '';
+
+        return $label !== '' && \core_text::strlen($label) <= 4 ? $label : (string) $count;
     }
 
     /**

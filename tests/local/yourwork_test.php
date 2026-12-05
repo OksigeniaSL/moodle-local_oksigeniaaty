@@ -98,7 +98,11 @@ final class yourwork_test extends \advanced_testcase {
         $this->assertTrue($canteen['hasalerts']);
         $this->assertSame('Something urgent to sort out', $canteen['alertlabel']);
         $this->assertSame('Something to sort out', $inbox['alertlabel']);
-        $menu = ['label' => 'Menu of the day', 'url' => $CFG->wwwroot . '/local/canteen/today.php', 'browser' => false];
+        $this->assertTrue($canteen['dot']);
+        $this->assertFalse($canteen['hasbadge']);
+        $menu = ['label' => 'Menu of the day', 'countshown' => '', 'countlabel' => '',
+            'url' => $CFG->wwwroot . '/local/canteen/today.php',
+            'browser' => false, 'count' => 0, 'hascount' => false, 'isnew' => false];
         $this->assertSame([$menu], $canteen['actions']);
         $this->assertFalse($library['hasalerts']);
 
@@ -119,6 +123,84 @@ final class yourwork_test extends \advanced_testcase {
         // When it is due only orders the list, as in the block.
         $this->assertArrayNotHasKey('due', $missing);
         $this->assertSame($CFG->wwwroot . '/local/inbox/conversation.php?id=7', $ana['url']);
+    }
+
+    /**
+     * The block's 0.5.0 (contract 3): how many things wait, and not how many lines. A door has a number, the sum of what its
+     * lines count, which opens the first of them; a shortcut, what waits behind it and whether it is new; the lines of the
+     * home and the line of the day count things too. A service that did not answer counts nothing.
+     */
+    public function test_counts(): void {
+        global $CFG;
+        $this->resetAfterTest();
+        $board = $this->board(time());
+        $board['doors'][0] += ['badge' => 7, 'badgeurl' => 'https://example.org/canteen/missing'];
+        $board['doors'][0]['actions'][] = ['label' => 'Requests', 'url' => '/local/canteen/requests.php', 'count' => 3,
+            'isnew' => true];
+        $board['doors'][1] += ['badge' => 154, 'badgelabel' => '99+', 'badgeurl' => 'javascript:alert(1)'];
+        $board['doors'][4] += ['badge' => 1, 'badgelabel' => '1', 'badgeurl' => 'https://example.org/screens/',
+            'badgetitle' => '1 to sort out; the first: A screen gives no sign.'];
+        $board['doors'][3] += ['badge' => 0, 'badgeurl' => 'https://example.org/library/'];
+        $board['alerts'][0]['count'] = 4;
+        $board['alerts'][1]['count'] = 54;
+        $board['alerts'][4]['count'] = 2;
+        $board['alerts'][2]['count'] = 0;
+        $board['alerts'][] = ['text' => 'Since 8:02 it does not answer. What it had may still be waiting.',
+            'url' => 'https://example.org/screens/', 'unknown' => true, 'count' => 9, 'service' => 'Screens'];
+        $work = yourwork::shape($board);
+
+        [$canteen, $screens, $inbox, $library] = $work['doors'];
+        $this->assertTrue($canteen['hasbadge']);
+        $this->assertSame(7, $canteen['badge']);
+        $this->assertSame('7', $canteen['badgeshown']);
+        $this->assertSame('7 to sort out in Canteen, something urgent', $canteen['badgelinklabel']);
+        $this->assertFalse($canteen['dot']);
+        $this->assertSame('7 to sort out in Canteen, something urgent', $canteen['badgelabel']);
+        $this->assertSame(['url' => 'https://example.org/canteen/missing', 'browser' => false], $canteen['badgeto']);
+        [$today, $requests] = $canteen['actions'];
+        $this->assertFalse($today['hascount']);
+        $this->assertSame(3, $requests['count']);
+        $this->assertTrue($requests['hascount']);
+        $this->assertSame('3 to sort out', $requests['countlabel']);
+        $this->assertTrue($requests['isnew']);
+        // A number whose address leads nowhere opens nothing of its own: the door does. Past 99, the bubble says it as the
+        // block does; whole, to screen readers.
+        $this->assertSame(154, $inbox['badge']);
+        $this->assertSame('99+', $inbox['badgeshown']);
+        $this->assertNull($inbox['badgeto']);
+        $this->assertSame('154 to sort out in Families ｛｛ x ｝｝', $inbox['badgelabel']);
+        // The number that opens the first thing says which it is, and that it is urgent.
+        $this->assertSame('Urgent: 1 to sort out; the first: A screen gives no sign.', $screens['badgelinklabel']);
+        $this->assertFalse($screens['dot']);
+        // Nothing waiting, nothing drawn.
+        $this->assertFalse($library['hasbadge']);
+        $this->assertFalse($library['dot']);
+
+        // Lines: 4 + 54 + 0 + 2 + 1 things known (a line that says 0 adds nothing); the one that did not answer, nothing.
+        $this->assertSame(61, $work['total']);
+        $this->assertSame([4, 54, 0, 2, 1, 0], array_column($work['alerts'], 'count'));
+        // On the home, the two urgent and the one that did not answer; the rest, Ana's 54, «Notes to review» and the two of
+        // «One more», are 56 things.
+        $this->assertSame('56 more to sort out', $work['morelabel']);
+        // Lines that count nothing of their own still say that something waits.
+        $zero = $board;
+        $zero['alerts'] = array_map(fn(array $alert): array => ['count' => 0] + $alert, $board['alerts']);
+        $this->assertSame(5, yourwork::shape($zero)['total']);
+        $this->assertSame($CFG->wwwroot . '/local/inbox/conversation.php?id=7', $work['alerts'][1]['url']);
+    }
+
+    /**
+     * Past what «See all» shows, the line to the web counts the things left, not the lines.
+     */
+    public function test_counts_beyond(): void {
+        $this->resetAfterTest();
+        $board = $this->board(time());
+        $board['alerts'] = array_map(fn(int $i): array => ['text' => 'Waiting ' . $i, 'url' => 'https://example.org/' . $i,
+            'urgent' => false, 'count' => 10, 'service' => 'Canteen'], range(1, yourwork::ALL_ALERTS + 2));
+        $work = yourwork::shape($board);
+
+        $this->assertSame(10 * (yourwork::ALL_ALERTS + 2), $work['total']);
+        $this->assertSame('20 more to sort out, on the web', $work['beyondlabel']);
     }
 
     /**
@@ -304,6 +386,36 @@ final class yourwork_test extends \advanced_testcase {
             'beyondlabel' => '18 more to sort out, on the web', 'beyondurl' => 'https://example.org/my/',
         ]);
         $this->assertStringContainsString('href="https://example.org/my/" capture="false" inApp="true"', $beyond);
+
+        // With the block's 0.5.0: the number on the door's corner, a link of its own to the first thing; the shortcut, what
+        // waits behind it and whether it is new.
+        $board = $this->board($now);
+        $board['doors'][0] += ['badge' => 7, 'badgeurl' => 'https://example.org/canteen/missing'];
+        $board['doors'][0]['actions'][0] += ['count' => 3, 'isnew' => true];
+        $board['doors'][1] += ['badge' => 54, 'badgeurl' => ''];
+        $board['doors'][0]['actions'][0] += ['countlabel' => '3'];
+        $counted = yourwork::shape($board);
+        $home = $OUTPUT->render_from_template('local_oksigeniaaty/mobile_home', [
+            'work' => ['heading' => 'Your work', 'seeall' => 'See all', 'short' => true] + $counted,
+        ]);
+        $link = '<a class="aty-globito aty-globito-enlace aty-globito-urgente" core-link ' .
+            'href="https://example.org/canteen/missing" capture="false" inApp="true" ' .
+            'aria-label="7 to sort out in Canteen, something urgent">7</a>';
+        $this->assertStringContainsString($link, $home);
+        $this->assertStringContainsString('<span class="aty-globito" role="img" aria-label="54 to sort out in Families', $home);
+        $page = $OUTPUT->render_from_template('local_oksigeniaaty/mobile_work', [
+            'hasdoors' => true, 'hasalerts' => false, 'alerts' => [], 'doors' => $counted['doors'],
+            'servicesheading' => 'Your services',
+        ]);
+        $this->assertStringContainsString('<span class="aty-nuevo">New</span>', $page);
+        $this->assertStringContainsString('<span aria-hidden="true">3</span><span class="sr-only">3 to sort out</span>', $page);
+        // One door, opened: its number in its head.
+        $single = $OUTPUT->render_from_template('local_oksigeniaaty/mobile_home', [
+            'work' => ['heading' => 'Your work', 'seeall' => 'See all', 'short' => true]
+                + yourwork::shape(['doors' => [$board['doors'][0]], 'alerts' => [$board['alerts'][0]]]),
+        ]);
+        $this->assertStringContainsString('aty-puerta-abierta', $single);
+        $this->assertStringContainsString('aria-label="7 to sort out in Canteen, something urgent">7</span>', $single);
 
         $none = $OUTPUT->render_from_template('local_oksigeniaaty/mobile_work', ['hasdoors' => false, 'none' => 'Nothing.']);
         $this->assertStringContainsString('Nothing.', $none);

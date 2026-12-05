@@ -26,7 +26,8 @@
     * none
 
     With one door only and something waiting (single), the list and the door would say the same thing twice: the door
-    opens instead, its head into the service and its lines inside it, each into its own thing; the rest, in «See all».
+    opens instead, its head into the service, with how many things are waiting, and its lines inside it, each into its
+    own thing; the rest, in «See all».
 
     Context variables required for this template:
     * work - heading, seeall, hasmore, hasshown, shown (mobile_work_alert), morelabel and moreurgent (the line to the
@@ -47,6 +48,7 @@
     <a class="aty-puerta-abierta-cab" core-link href="{{url}}" capture="false"{{^browser}} inApp="true"{{/browser}}>
         <span class="aty-servicio-logo">{{#icon}}<img src="{{icon}}" alt="">{{/icon}}</span>
         <span class="aty-puerta-nombre">{{title}}</span>
+        {{#hasbadge}}<span class="aty-globito{{#urgent}} aty-globito-urgente{{/urgent}}" role="img" aria-label="{{badgelabel}}">{{badgeshown}}</span>{{/hasbadge}}
         <ion-icon name="fas-chevron-right" aria-hidden="true"></ion-icon>
     </a>
     <div class="aty-puerta-abierta-avisos">

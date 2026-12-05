@@ -5,6 +5,21 @@ All notable changes to `local_oksigeniaaty` are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed (0.6.7-dev)
+
+- «Your work» on the app's home says how many things are waiting, not that something is: with the dashboard block of
+  the Oksigenia plugins 0.5.0 or later, each door has a number («99+» past 99) instead of a dot, and a touch on it opens
+  the first thing waiting, the most pressing; the rest of the door still opens the service. A door opened on the home,
+  when it is the only one, has its number in its head. With an older block, the dot stays.
+- In «See all», each shortcut says what waits behind it and, for two weeks, that it is new. The line of the day and the
+  lines that say how many more are waiting count things too: «54 families without an answer» is 54, not one.
+
+### Fixed (0.6.7-dev)
+
+- A mail that Oksigenia Marandu 0.88.0 or later sends by the relay of the organization is taken as sent: until now,
+  «Send the app» said it had not gone, though it had.
+- A sent course card on «Send the app» lights up on hover only where there is a pointer, not after a touch.
+
 ### Added (0.6.6-dev)
 
 - «Suggestions» of its own, the common kit's copy, on «Send the app» and «QR of the centre»: an idea or something that

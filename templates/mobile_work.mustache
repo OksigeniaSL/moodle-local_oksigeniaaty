@@ -28,7 +28,8 @@
     Context variables required for this template:
     * alertsheading, hasalerts, alerts (mobile_work_alert) - What is waiting.
     * beyondlabel, beyondurl - The line to the rest, on the web; none when there is no rest.
-    * servicesheading, doors (mobile_work_door, with hasactions and actions: label, url, browser) - The services.
+    * servicesheading, doors (mobile_work_door, with hasactions and actions: label, url, browser, hascount, countshown and
+      countlabel, how many things wait behind it, as the bubble shows it and whole, and isnew, a new function of the service) - The services.
     * hasdoors, none - Whether there is anything; the line for when there is not.
     * since - When the page was made (see local_oksigeniaaty/mobile_since).
 
@@ -64,7 +65,11 @@
             {{#hasactions}}
             <div class="aty-atajos">
                 {{#actions}}
-                <a class="aty-atajo" core-link href="{{url}}" capture="false"{{^browser}} inApp="true"{{/browser}}>{{label}}</a>
+                <a class="aty-atajo" core-link href="{{url}}" capture="false"{{^browser}} inApp="true"{{/browser}}>
+                    {{label}}
+                    {{#isnew}}<span class="aty-nuevo">{{#str}} yourwork:new, local_oksigeniaaty {{/str}}</span>{{/isnew}}
+                    {{#hascount}}<span class="aty-globito"><span aria-hidden="true">{{countshown}}</span><span class="sr-only">{{countlabel}}</span></span>{{/hascount}}
+                </a>
                 {{/actions}}
             </div>
             {{/hasactions}}

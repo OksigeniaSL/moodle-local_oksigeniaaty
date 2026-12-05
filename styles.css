@@ -215,10 +215,16 @@ html body.hasstickyfooter:has(.local-oksigeniaaty-bar) oksigenia-access-panel {
     box-shadow: 0 1px 2px rgba(0, 0, 0, .05);
 }
 
-.local-oksigeniaaty-send-course:hover,
 .local-oksigeniaaty-send-course:focus-within {
     border-color: var(--bs-primary, #0f6cbf);
     box-shadow: 0 4px 14px rgba(0, 0, 0, .1);
+}
+
+@media (hover: hover) {
+    .local-oksigeniaaty-send-course:hover {
+        border-color: var(--bs-primary, #0f6cbf);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, .1);
+    }
 }
 
 .local-oksigeniaaty-send-course:focus-within {

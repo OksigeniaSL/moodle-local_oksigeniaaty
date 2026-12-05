@@ -17,10 +17,11 @@
 {{!
     @template local_oksigeniaaty/mobile_work_door
 
-    A door of «Your work» (local\yourwork): a service the person runs, with its logo on its light plate, a dot when
-    something of it is waiting (a ring; filled in red when something is urgent, and said for screen readers), its name
-    and a line of how it is. The whole door opens the service. A dot and not a number: the block counts lines of alerts,
-    and one line may be many things.
+    A door of «Your work» (local\yourwork): a service the person runs, with its logo on its light plate, how many things
+    of it are waiting, its name and a line of how it is. The whole door opens the service, and the number, on its corner,
+    the first thing waiting, the most pressing (a ring; filled in red when something is urgent, and said for screen
+    readers). With a block older than 0.5.0, which counts lines and not things, a dot instead of the number, which opens
+    nothing of its own.
 
     Classes required for JS:
     * none
@@ -28,7 +29,11 @@
     Context variables required for this template:
     * title, status, icon - The service; short (from the home's context) for its line in whole parts, statusshort.
     * silent, silentlabel - Whether the service did not answer (its line says since when), and what its question mark says.
-    * hasalerts, alertlabel, urgent - Whether something of it is waiting, what the dot says, and whether it is urgent.
+    * dot, alertlabel, urgent - Whether something of it is waiting and only a dot says it, what the dot says, and whether
+      something is urgent.
+    * hasbadge, badgeshown, badgelabel, badgelinklabel, badgeto (url, browser) - How many things are waiting, as the
+      bubble shows it («99+»), what it says whole, what it says when it opens the first of them (badgeto); without
+      badgeto, the number opens nothing of its own.
     * url, browser - Its main page, a page of the web: in the app's window, signed in, never through a plugin's handler of
       links (those are for the notices to readers and families, and may take a staff page to a reader's one); in the
       phone's browser for the pages a plugin wants there.
@@ -40,14 +45,18 @@
     {}
 }}
 {{#title}}
+<div class="aty-puerta-caja">
 <a class="aty-puerta{{#urgent}} aty-urgent{{/urgent}}{{#silent}} aty-callado{{/silent}}" core-link href="{{url}}" capture="false"{{^browser}} inApp="true"{{/browser}}>
     <span class="aty-puerta-cab">
         <span class="aty-servicio-logo">{{#icon}}<img src="{{icon}}" alt="">{{/icon}}</span>
-        {{#hasalerts}}<span class="aty-puerta-punto" role="img" aria-label="{{alertlabel}}"></span>{{/hasalerts}}
+        {{#dot}}<span class="aty-puerta-punto" role="img" aria-label="{{alertlabel}}"></span>{{/dot}}
+        {{#hasbadge}}{{^badgeto}}<span class="aty-globito{{#urgent}} aty-globito-urgente{{/urgent}}" role="img" aria-label="{{badgelabel}}">{{badgeshown}}</span>{{/badgeto}}{{/hasbadge}}
         {{#silent}}<span class="aty-duda" role="img" aria-label="{{silentlabel}}">?</span>{{/silent}}
     </span>
     <span class="aty-puerta-nombre">{{title}}</span>
     {{#short}}{{#statusshort}}<span class="aty-puerta-estado">{{statusshort}}</span>{{/statusshort}}{{/short}}
     {{^short}}{{#status}}<span class="aty-puerta-estado">{{status}}</span>{{/status}}{{/short}}
 </a>
+{{#hasbadge}}{{#badgeto}}<a class="aty-globito aty-globito-enlace{{#urgent}} aty-globito-urgente{{/urgent}}" core-link href="{{url}}" capture="false"{{^browser}} inApp="true"{{/browser}} aria-label="{{badgelinklabel}}">{{badgeshown}}</a>{{/badgeto}}{{/hasbadge}}
+</div>
 {{/title}}
