@@ -111,6 +111,9 @@ class mobile {
             'greeting' => $name !== ''
                 ? get_string('home:greeting', 'local_oksigeniaaty', $name)
                 : get_string('home:hello', 'local_oksigeniaaty'),
+            // An adult of a family with an account of their own says here, too, how they want to be called.
+            'greetingurl' => !$familyonly && self::is_family_adult((int) $USER->id) ? self::name_page() : '',
+            'namechange' => get_string('family:namechange', 'local_oksigeniaaty'),
             'familyheading' => get_string('family:heading', 'local_oksigeniaaty'),
             'familyonly' => $familyonly,
             // A family's home has no line of the day: it says it on its own.
@@ -1011,6 +1014,18 @@ JS;
         }
 
         return null;
+    }
+
+    /**
+     * Whether an account is an adult of a family in Oksigenia Family.
+     *
+     * @param int $userid The account.
+     * @return bool
+     */
+    private static function is_family_adult(int $userid): bool {
+        $family = '\\local_oksigeniafamily\\api';
+
+        return method_exists($family, 'families_of_user') && (bool) $family::families_of_user($userid);
     }
 
     /**

@@ -9,6 +9,8 @@ All notable changes to `local_oksigeniaaty` are listed here. The format follows
 
 - The home no longer greets a student by what they wrote in their alternate name: it takes it only as Oksigenia Family
   says, for the school's staff, and without Family not at all.
+- An adult of a family with an account of their own, whose home has the band, can also touch the greeting to say how
+  they want to be called: until now only the app's accounts of families could (seen on a Pixel 8 with Android 17).
 
 ### Added (0.6.8-dev)
 

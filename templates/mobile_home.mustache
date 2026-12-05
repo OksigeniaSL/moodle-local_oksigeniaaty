@@ -31,6 +31,8 @@
     Context variables required for this template:
     * logourl - The brand's white logo, small, in the band (may be empty).
     * greeting - "Hi, Lucía", or "Hi" when there is no first name worth saying.
+    * greetingurl, namechange - For an adult of a family with an account of the site: a touch on the greeting says how
+      they want to be called (Oksigenia Family 0.3.48).
     * dayline - What matters most of the day, in a line (may be empty).
     * haschildren - Whether there are children yet: then the pill to add another is a round «+» at the end of their row.
     * familyonly, saludo - A family's own account: a greeting in a line instead of the band ({ hello, day, nameurl and
@@ -70,7 +72,7 @@
     <section class="aty-franja">
         {{#logourl}}<img class="aty-franja-logo" src="{{logourl}}" alt="">{{/logourl}}
         <div class="aty-franja-texto">
-            <p class="aty-franja-hola">{{greeting}}</p>
+            <p class="aty-franja-hola">{{#greetingurl}}<a class="aty-saludo-nombre" core-link href="{{greetingurl}}" capture="false" inApp="true">{{greeting}}<ion-icon name="fas-pen" aria-hidden="true"></ion-icon><span class="sr-only"> {{namechange}}</span></a>{{/greetingurl}}{{^greetingurl}}{{greeting}}{{/greetingurl}}</p>
             {{#dayline}}<p class="aty-franja-dia">{{dayline}}</p>{{/dayline}}
         </div>
     </section>

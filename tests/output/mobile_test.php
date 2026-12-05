@@ -210,6 +210,17 @@ final class mobile_test extends \advanced_testcase {
             $this->setUser($generator->create_and_enrol($course, 'student', $alexia));
             $said = '>' . get_string('home:greeting', 'local_oksigeniaaty', 'Alexia') . '<';
             $this->assertStringContainsString($said, self::home());
+            $this->assertStringNotContainsString('/local/oksigeniafamily/name.php', self::home());
+            // An adult of a family with an account of their own: a touch on the greeting says how to call them.
+            $parent = $generator->create_user(['firstname' => 'Raquel María', 'alternatename' => '']);
+            $familyid = \local_oksigeniafamily\api::create_family();
+            $adultid = \local_oksigeniafamily\api::add_adult($familyid, ['firstname' => 'Raquel María',
+                'userid' => (int) $parent->id]);
+            \local_oksigeniafamily\api::update_adult($adultid, ['usename' => 'Raquel']);
+            $this->setUser($parent);
+            $html = self::home();
+            $this->assertStringContainsString('/local/oksigeniafamily/name.php', $html);
+            $this->assertStringContainsString(get_string('home:greeting', 'local_oksigeniaaty', 'Raquel'), $html);
         }
         $this->setUser($generator->create_user(['firstname' => 'Lucía', 'alternatename' => '']));
         $html = self::home();
