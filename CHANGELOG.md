@@ -5,6 +5,14 @@ All notable changes to `local_oksigeniaaty` are listed here. The format follows
 
 ## [Unreleased]
 
+### Added (0.6.11-dev)
+
+- A child known only by their key in Oksigenia Family (a nursery's youngest, who have no account) has a card on the
+  family's home and a page of their own, with what the plugins add through
+  `<component>_oksigeniaaty_child_key_cards(int $adultuserid, string $childkey)`: the same cards as
+  `_oksigeniaaty_child_cards()`. The card shows only when a plugin has something of theirs; the page opens only for an
+  adult of their family (Oksigenia Family 0.3.50, `is_guardian_of_key()`). First used by Oksigenia Mitamichi.
+
 ### Fixed (0.6.10-dev)
 
 - The home greets by the name a person goes by only with Oksigenia Family 0.3.49 or later: 0.3.48 took any account's

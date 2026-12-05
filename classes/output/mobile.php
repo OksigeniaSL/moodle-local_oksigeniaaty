@@ -185,9 +185,11 @@ class mobile {
             }
         }
 
-        // Never through inert(): its braces are the object the template binds.
-        foreach ($data['children'] as $index => $child) {
-            $data['children'][$index]['argsjson'] = json_encode(['childid' => $child['id']]);
+        // Never through inert(): its braces are the object the template binds. From the children as they were, so that a
+        // child's key reaches the page as it is.
+        foreach ($children ?? [] as $index => $child) {
+            $data['children'][$index]['argsjson'] = json_encode($child['args']);
+            unset($data['children'][$index]['args']);
         }
 
         // The shortcuts the tab bar does not have already, the plugins' tiles and writing to a course.
@@ -405,9 +407,10 @@ class mobile {
 
     /**
      * A child, for an adult of their family: what comes next, their latest grades if the centre shows them, and what other
-     * plugins add. Nothing for anyone else.
+     * plugins add. Nothing for anyone else. A child known only by their key in Oksigenia Family (a nursery's youngest,
+     * without an account) has no agenda nor grades: only what the plugins add.
      *
-     * @param array $args The arguments the app sends: childid.
+     * @param array $args The arguments the app sends: childid, or childkey for a child without an account.
      * @return array The template, javascript and data the app expects.
      */
     public static function mobile_child(array $args): array {
@@ -415,25 +418,43 @@ class mobile {
 
         $component = 'local_oksigeniaaty';
         $childid = (int) ($args['childid'] ?? 0);
-        $allowed = class_exists(\local_oksigeniafamily\api::class)
-            && \local_oksigeniafamily\api::is_guardian((int) $USER->id, $childid);
+        $childkey = $childid > 0 ? '' : trim((string) ($args['childkey'] ?? ''));
+        $family = '\local_oksigeniafamily\api';
+        if ($childkey !== '') {
+            $allowed = method_exists($family, 'is_guardian_of_key') && $family::is_guardian_of_key((int) $USER->id, $childkey);
+            $keyless = $allowed ? (self::keyless_children((int) $USER->id)[$childkey] ?? null) : null;
+            $allowed = $keyless !== null;
+        } else {
+            $allowed = class_exists($family) && $family::is_guardian((int) $USER->id, $childid);
+        }
         if (!$allowed) {
             throw new \moodle_exception('family:notyours', $component);
         }
-        $events = get_config($component, 'familyagenda') === '0' ? [] : self::child_events($childid);
-        $grades = get_config($component, 'familygrades') ? self::child_grades($childid) : [];
-        $user = \core_user::get_user($childid, '*', MUST_EXIST);
-        $name = self::child_name($user);
-        $group = self::child_group((int) $USER->id, $childid);
-        $brand = \local_oksigeniaaty\local\brand::for_user($childid);
+        $failed = false;
+        if ($childkey !== '') {
+            $events = [];
+            $grades = [];
+            $name = self::keyless_name($keyless);
+            $group = trim(format_string((string) ($keyless->group ?? '')));
+            // The centre of the adult who looks: the child has no account of their own.
+            $brand = \local_oksigeniaaty\local\brand::for_user((int) $USER->id);
+            $cards = homecards::for_child_key((int) $USER->id, $childkey, $failed);
+        } else {
+            $events = get_config($component, 'familyagenda') === '0' ? [] : self::child_events($childid);
+            $grades = get_config($component, 'familygrades') ? self::child_grades($childid) : [];
+            $user = \core_user::get_user($childid, '*', MUST_EXIST);
+            $name = self::child_name($user);
+            $group = self::child_group((int) $USER->id, $childid);
+            $brand = \local_oksigeniaaty\local\brand::for_user($childid);
+            $cards = homecards::for_child((int) $USER->id, $childid, $failed);
+        }
         $centre = $brand !== null ? (string) $brand['name'] : format_string(get_site()->fullname);
 
         // The plugins' blocks (the canteen, the library…), each in the frame of the family's app. What
         // asks for something to do goes to the top, with its own mark.
         $todo = [];
         $blocks = [];
-        $failed = false;
-        foreach (homecards::for_child((int) $USER->id, $childid, $failed) as $card) {
+        foreach ($cards as $card) {
             $rows = [];
             foreach ($card['items'] as $item) {
                 if ($item['actionlabel'] !== '') {
@@ -721,6 +742,7 @@ JS;
                 $name = self::child_name($user);
                 $children[] = [
                     'id' => (int) $user->id,
+                    'args' => ['childid' => (int) $user->id],
                     'name' => $name,
                     'label' => $first !== '' ? $first : $name,
                     'initial' => \core_text::strtoupper(\core_text::substr(trim($name), 0, 1)),
@@ -729,6 +751,28 @@ JS;
                 ];
                 $children[count($children) - 1]['hasfacets'] = !empty($children[count($children) - 1]['facets']);
             }
+        }
+        // The children known only by their key (a nursery's youngest, without an account), only when a plugin has
+        // something of theirs to show: a card with nothing behind it would only puzzle the family.
+        foreach (self::keyless_children((int) $USER->id) as $key => $child) {
+            $failed = false;
+            $cards = homecards::for_child_key((int) $USER->id, (string) $key, $failed);
+            if (!$cards) {
+                continue;
+            }
+            $name = self::keyless_name($child);
+            $first = trim(format_string((string) $child->firstname));
+            $facets = self::card_facets($cards, $failed);
+            $children[] = [
+                'id' => 0,
+                'args' => ['childkey' => (string) $key],
+                'name' => $name,
+                'label' => $first !== '' ? $first : $name,
+                'initial' => \core_text::strtoupper(\core_text::substr(trim($name), 0, 1)),
+                'group' => trim(format_string((string) ($child->group ?? ''))),
+                'facets' => $facets,
+                'hasfacets' => !empty($facets),
+            ];
         }
         // Two children with the same first name are told apart by their full names.
         $labels = array_count_values(array_map(fn($child) => \core_text::strtolower($child['label']), $children));
@@ -739,6 +783,74 @@ JS;
         }
 
         return $children;
+    }
+
+    /**
+     * The children of an adult known only by their key in Oksigenia Family (a nursery's youngest, who have no account),
+     * in every open household of theirs, each once.
+     *
+     * @param int $adultuserid The adult.
+     * @return array By key, each with sourcekey, firstname, lastname and group, as Oksigenia Family's household() gives it.
+     */
+    private static function keyless_children(int $adultuserid): array {
+        $family = '\local_oksigeniafamily\api';
+        if (!method_exists($family, 'is_guardian_of_key') || !method_exists($family, 'families_of_user')) {
+            return [];
+        }
+        $found = [];
+        foreach ($family::families_of_user($adultuserid) as $one) {
+            $household = $family::household((int) $one->familyid);
+            foreach ($household->children ?? [] as $child) {
+                $key = (string) $child->sourcekey;
+                if (empty($child->userid) && $key !== '' && !isset($found[$key])) {
+                    $found[$key] = $child;
+                }
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * What a family calls a child without an account: the name the school's data gave, or their key if it gave none.
+     *
+     * @param \stdClass $child As keyless_children() gives it.
+     * @return string
+     */
+    private static function keyless_name(\stdClass $child): string {
+        $name = trim(format_string((string) $child->firstname) . ' ' . format_string((string) $child->lastname));
+
+        return $name !== '' ? $name : (string) $child->sourcekey;
+    }
+
+    /**
+     * A child's lines of today from the plugins' cards: what is urgent first, four at most, and a line that says so when
+     * a plugin failed, as child_facets() does for a child with an account.
+     *
+     * @param array $cards The cards.
+     * @param bool $failed Whether a plugin failed.
+     * @return array Lines: text, icon, urgent, hasmenu, menu and menucolor.
+     */
+    private static function card_facets(array $cards, bool $failed): array {
+        $facets = [];
+        foreach ($cards as $card) {
+            if ($card['facet'] !== null) {
+                $facets[] = $card['facet'];
+            }
+        }
+        usort($facets, fn(array $a, array $b): int => (int) !empty($b['urgent']) - (int) !empty($a['urgent']));
+        $facets = array_slice($facets, 0, 4);
+        if ($failed) {
+            $facets[] = template::inert([
+                'text' => get_string('family:unsureshort', 'local_oksigeniaaty'),
+                'icon' => 'fas-circle-question',
+                'urgent' => false,
+                'hasmenu' => false,
+                'menu' => '',
+            ]) + ['menucolor' => ''];
+        }
+
+        return $facets;
     }
 
     /**

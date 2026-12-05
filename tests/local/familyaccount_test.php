@@ -433,6 +433,43 @@ final class familyaccount_test extends \advanced_testcase {
     }
 
     /**
+     * A child known only by their key (a nursery's youngest, without an account) has their page for an adult of their
+     * family, by the name and group the school's data gave, with no agenda nor grades. On the home they show only when a
+     * plugin has something of theirs, and nobody else may open them.
+     */
+    public function test_child_without_account(): void {
+        if (!method_exists(family::class, 'is_guardian_of_key')) {
+            $this->markTestSkipped('Oksigenia Family before 0.3.50.');
+        }
+        [, $adult] = $this->claimed();
+        family::add_child((int) $adult->familyid, null, 'demo:1');
+        family::set_child_details('demo:1', 'Lucas', 'Gil', 'Pollitos');
+        $this->setUser(\core_user::get_user(familyaccount::ensure((int) $adult->id)));
+
+        $html = mobile::mobile_child(['childkey' => 'demo:1'])['templates'][0]['html'];
+        $this->assertStringContainsString('<h1 class="aty-ficha-nombre">Lucas Gil</h1>', $html);
+        $this->assertStringContainsString('Pollitos', $html);
+
+        // No plugin of the test site has cards for a child by key: the home has only Hugo's card.
+        $home = mobile::mobile_home([])['templates'][0]['html'];
+        $this->assertStringContainsString('title="Hugo"', $home);
+        $this->assertStringNotContainsString('title="Lucas"', $home);
+        $this->assertStringNotContainsString('demo:1', $home);
+
+        // A key of a child of another family, or no family at all, opens nothing.
+        family::add_child(family::create_family(), null, 'demo:2');
+        try {
+            mobile::mobile_child(['childkey' => 'demo:2']);
+            $this->fail('A child of another family was shown.');
+        } catch (\moodle_exception $e) {
+            $this->assertSame('family:notyours', $e->errorcode);
+        }
+        $this->setUser($this->getDataGenerator()->create_user());
+        $this->expectException(\moodle_exception::class);
+        mobile::mobile_child(['childkey' => 'demo:1']);
+    }
+
+    /**
      * Another code typed in the app joins the same account; wrong ones slow down.
      */
     public function test_adding_with_a_code(): void {

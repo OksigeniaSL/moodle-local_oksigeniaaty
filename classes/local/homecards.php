@@ -33,7 +33,8 @@ namespace local_oksigeniaaty\local;
  *   most, and this link under its heading; without it, the card's tile takes its place, with "See all".
  * - tile (array): label, icon (fas-*) and where it opens, among the home's shortcuts.
  *
- * And, from `<component>_oksigeniaaty_child_cards()` for the family's app (15 November 2026):
+ * And, from `<component>_oksigeniaaty_child_cards()` for the family's app (15 November 2026), and from
+ * `<component>_oksigeniaaty_child_key_cards()` for a child known only by their key in Oksigenia Family (5 December 2026):
  * - facet (array): the child's line of today on the family's home: text, icon (fas-*), urgent (bool) and, the canteen,
  *   menu (its letter) and menucolor (#rrggbb). The letter is always there, never the colour alone.
  * - block (array): the plugin's own block on the child's page, which Aty frames with its title and its way to all of it:
@@ -116,16 +117,44 @@ class homecards {
      * @return array A list of cards with items.
      */
     public static function for_child(int $adultuserid, int $childuserid, bool &$failed = false): array {
+        return self::child_cards('oksigeniaaty_child_cards', [$adultuserid, $childuserid], $failed);
+    }
+
+    /**
+     * What the plugins add to the page of a child known only by their key in Oksigenia Family (a nursery's youngest, who
+     * have no account: «cifra:123»), through `<component>_oksigeniaaty_child_key_cards(int $adultuserid, string $childkey):
+     * array`, with the same cards as for_child() (5 December 2026, for Mitamichi). Whoever calls this has checked that the
+     * adult is family of the child (Oksigenia Family's is_guardian_of_key()).
+     *
+     * @param int $adultuserid The adult.
+     * @param string $childkey The child's key in Oksigenia Family.
+     * @param bool $failed Set to whether a plugin failed, as in for_user().
+     * @return array A list of cards with items.
+     */
+    public static function for_child_key(int $adultuserid, string $childkey, bool &$failed = false): array {
+        return self::child_cards('oksigeniaaty_child_key_cards', [$adultuserid, $childkey], $failed);
+    }
+
+    /**
+     * The cards of every plugin with a function for a child's page, cleaned as the home's. One plugin that fails does not
+     * take the page down.
+     *
+     * @param string $callback The function, without its component.
+     * @param array $args What it is given: the adult and the child.
+     * @param bool $failed Set to whether a plugin failed.
+     * @return array A list of cards with items.
+     */
+    private static function child_cards(string $callback, array $args, bool &$failed): array {
         $cards = [];
         $failed = false;
         $off = self::off_in_app();
-        foreach (get_plugins_with_function('oksigeniaaty_child_cards') as $plugintype => $plugins) {
+        foreach (get_plugins_with_function($callback) as $plugintype => $plugins) {
             foreach ($plugins as $pluginname => $function) {
                 if (isset($off[$plugintype . '_' . $pluginname])) {
                     continue;
                 }
                 try {
-                    $given = $function($adultuserid, $childuserid);
+                    $given = $function(...$args);
                 } catch (\Throwable $e) {
                     debugging('Child cards of ' . $plugintype . '_' . $pluginname . ': ' . $e->getMessage(), DEBUG_DEVELOPER);
                     $failed = true;
