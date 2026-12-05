@@ -11,7 +11,8 @@ All notable changes to `local_oksigeniaaty` are listed here. The format follows
   the Oksigenia plugins 0.5.0 or later, each door has a number («99+» past 99) instead of a dot, and a touch on it opens
   the first thing waiting, the most pressing; the rest of the door still opens the service. A door opened on the home,
   when it is the only one, has its number in its head. With an older block, the dot stays.
-- In «See all», each shortcut says what waits behind it and, for two weeks, that it is new. The line of the day and the
+- In «See all», each shortcut says what waits behind it and, for two weeks, that it is new; a long one that then takes
+  two lines is a rounded box, not a squashed pill. The line of the day and the
   lines that say how many more are waiting count things too: «54 families without an answer» is 54, not one.
 
 ### Fixed (0.6.7-dev)

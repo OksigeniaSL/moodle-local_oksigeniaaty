@@ -359,8 +359,9 @@ button.aty-atajo { border: 0; font-family: inherit; font-size: inherit; }
 .aty-servicio .aty-puerta, :root.dark .aty-servicio .aty-puerta, :root .dark .aty-servicio .aty-puerta {
     border-radius: 0; background: transparent; box-shadow: none; outline: 0; }
 .aty-servicio .aty-atajos { margin: 0; padding: 0 12px 12px; }
-.aty-servicio .aty-atajo { min-height: 36px; padding: 0 14px; background: rgba(var(--ion-color-primary-rgb), .1);
-    color: var(--primary); box-shadow: none; }
+/* A long name with its number and «New» may take two lines: then a rounded box, not a squashed pill. */
+.aty-servicio .aty-atajo { box-sizing: border-box; min-height: 36px; padding: 6px 14px; border-radius: 18px; line-height: 1.25;
+    background: rgba(var(--ion-color-primary-rgb), .1); color: var(--primary); box-shadow: none; }
 :root.dark .aty-servicio .aty-atajo, :root .dark .aty-servicio .aty-atajo {
     background: rgba(var(--ion-color-primary-rgb), .22); color: var(--ion-text-color); }
 .aty-trabajo-nada { margin: 24px 4px; color: var(--ion-color-medium); }
