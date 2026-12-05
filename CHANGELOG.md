@@ -5,6 +5,11 @@ All notable changes to `local_oksigeniaaty` are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed (0.6.9-dev)
+
+- The home no longer greets a student by what they wrote in their alternate name: it takes it only as Oksigenia Family
+  says, for the school's staff, and without Family not at all.
+
 ### Added (0.6.8-dev)
 
 - The home greets by the name the person goes by: the one they gave as an adult of a family (Oksigenia Family 0.3.48),

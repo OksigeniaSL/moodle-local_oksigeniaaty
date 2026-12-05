@@ -198,9 +198,19 @@ final class mobile_test extends \advanced_testcase {
         $this->assertStringContainsString('<section class="aty-franja">', $html);
         $this->assertStringContainsString('<img class="aty-franja-logo" src="https://example.org/logo.svg" alt="">', $html);
         $this->assertStringContainsString('>' . get_string('home:greeting', 'local_oksigeniaaty', 'Lucía') . '<', $html);
-        // The name they go by, as the school gave it in the account's alternate name: «Mavi», not «María Isabel».
-        $this->setUser($generator->create_user(['firstname' => 'María Isabel', 'alternatename' => 'Mavi']));
-        $this->assertStringContainsString('>' . get_string('home:greeting', 'local_oksigeniaaty', 'Mavi') . '<', self::home());
+        // The name they go by, as the school gave it in its staff's alternate name: «Mavi», not «María Isabel»; never what
+        // a student wrote in theirs («odio mates», seen in the aula).
+        if (method_exists('\\local_oksigeniafamily\\api', 'alternate_name')) {
+            $course = $generator->create_course();
+            $mavi = ['firstname' => 'María Isabel', 'alternatename' => 'Mavi'];
+            $this->setUser($generator->create_and_enrol($course, 'editingteacher', $mavi));
+            $said = '>' . get_string('home:greeting', 'local_oksigeniaaty', 'Mavi') . '<';
+            $this->assertStringContainsString($said, self::home());
+            $alexia = ['firstname' => 'Alexia', 'alternatename' => 'odio mates'];
+            $this->setUser($generator->create_and_enrol($course, 'student', $alexia));
+            $said = '>' . get_string('home:greeting', 'local_oksigeniaaty', 'Alexia') . '<';
+            $this->assertStringContainsString($said, self::home());
+        }
         $this->setUser($generator->create_user(['firstname' => 'Lucía', 'alternatename' => '']));
         $html = self::home();
         $this->assertStringContainsString('<p class="aty-franja-dia">', $html);

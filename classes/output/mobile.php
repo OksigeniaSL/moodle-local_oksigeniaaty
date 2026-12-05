@@ -1038,12 +1038,11 @@ JS;
      * @return string
      */
     private static function greeting_name(\stdClass $user): string {
-        // The name they go by: the one they gave as an adult of a family (Oksigenia Family 0.3.48 and later), or the
-        // account's alternate name, which the school may fill for its staff («Mavi», «Fran»).
+        // The name they go by, as Oksigenia Family says it (0.3.48 and later): the one they gave as an adult of a family, or
+        // the account's alternate name, which the school may fill for its staff («Mavi»), never a student's. Without
+        // Family, not the alternate name: students write anything in it on their profile.
         $family = '\local_oksigeniafamily\api';
-        $use = method_exists($family, 'use_name_of_user')
-            ? $family::use_name_of_user((int) $user->id)
-            : trim((string) ($user->alternatename ?? ''));
+        $use = method_exists($family, 'use_name_of_user') ? $family::use_name_of_user((int) $user->id) : '';
         if ($use !== '') {
             return format_string($use);
         }
