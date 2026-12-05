@@ -19,6 +19,8 @@ All notable changes to `local_oksigeniaaty` are listed here. The format follows
 - A mail that Oksigenia Marandu 0.88.0 or later sends by the relay of the organization is taken as sent: until now,
   «Send the app» said it had not gone, though it had.
 - A sent course card on «Send the app» lights up on hover only where there is a pointer, not after a touch.
+- The line that says when what the app shows was made, and its button, in tags the check of the templates takes
+  (`aty-desde`, `aty-boton`): the button attributes of the app on a `div` and a `button` made it fail since 0.6.2-dev.
 
 ### Added (0.6.6-dev)
 

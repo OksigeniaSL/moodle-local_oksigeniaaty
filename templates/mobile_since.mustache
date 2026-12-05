@@ -36,8 +36,8 @@
         "refresh": "Actualizar"
     }
 }}
-<div class="aty-desde" [hidden]="!(CoreTime?.timestamp?.() >= {{due}})">
+<aty-desde class="aty-desde" [hidden]="!(CoreTime?.timestamp?.() >= {{due}})">
     <ion-icon name="fas-clock-rotate-left" aria-hidden="true"></ion-icon>
     <p class="aty-desde-texto">{{text}}</p>
-    <button type="button" class="aty-ver aty-desde-otra" (click)="refreshContent?.(true)">{{refresh}}</button>
-</div>
+    <aty-boton class="aty-ver aty-desde-otra" role="button" tabindex="0" (click)="refreshContent?.(true)" (keydown.enter)="refreshContent?.(true)">{{refresh}}</aty-boton>
+</aty-desde>

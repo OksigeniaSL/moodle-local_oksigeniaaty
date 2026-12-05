@@ -339,7 +339,8 @@ button.aty-atajo { border: 0; font-family: inherit; font-size: inherit; }
 .aty-desde[hidden] { display: none; }
 .aty-desde ion-icon { flex: 0 0 auto; width: 20px; height: 20px; }
 .aty-desde-texto { flex: 1 1 12em; min-width: 0; margin: 0; font-weight: 700; line-height: 1.3; }
-.aty-desde button.aty-desde-otra { min-height: 44px; margin-inline-start: auto; }
+.aty-desde .aty-desde-otra { display: inline-flex; align-items: center; min-height: 44px; margin-inline-start: auto;
+    cursor: pointer; }
 :root.core-offline .aty-desde-otra, :root .core-offline .aty-desde-otra { display: none; }
 :root.dark .aty-desde-otra, :root .dark .aty-desde-otra { color: var(--ion-text-color); text-decoration: underline; }
 .aty-vieja .aty-franja-dia, .aty-vieja > .aty-saludo { display: none; }
