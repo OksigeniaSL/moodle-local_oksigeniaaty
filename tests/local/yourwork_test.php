@@ -102,7 +102,7 @@ final class yourwork_test extends \advanced_testcase {
         $this->assertFalse($canteen['hasbadge']);
         $menu = ['label' => 'Menu of the day', 'countshown' => '', 'countlabel' => '',
             'url' => $CFG->wwwroot . '/local/canteen/today.php',
-            'browser' => false, 'count' => 0, 'hascount' => false, 'isnew' => false];
+            'browser' => false, 'count' => 0, 'hascount' => false, 'level' => 'attend', 'isnew' => false];
         $this->assertSame([$menu], $canteen['actions']);
         $this->assertFalse($library['hasalerts']);
 
@@ -283,7 +283,7 @@ final class yourwork_test extends \advanced_testcase {
             'work' => ['heading' => 'Your work', 'seeall' => 'See all', 'short' => true] + $work,
         ]);
         $this->assertSame(1, substr_count($home, 'class="aty-puerta aty-callado"'));
-        $this->assertSame(1, substr_count($home, 'class="aty-event aty-aviso aty-callado"'));
+        $this->assertSame(1, substr_count($home, 'class="aty-event aty-aviso aty-nivel-unknown aty-callado"'));
         $this->assertStringContainsString('role="img" aria-label="It is not known whether', $home);
 
         // Only that service: its door opens, with its line inside it.
@@ -293,7 +293,7 @@ final class yourwork_test extends \advanced_testcase {
         $html = $OUTPUT->render_from_template('local_oksigeniaaty/mobile_home_work', [
             'work' => ['heading' => 'Your work', 'seeall' => 'See all'] + $one,
         ]);
-        $this->assertStringContainsString('class="aty-puerta-abierta-aviso aty-callado"', $html);
+        $this->assertStringContainsString('class="aty-puerta-abierta-aviso aty-nivel-unknown aty-callado"', $html);
         $this->assertStringNotContainsString('aty-puerta-abierta-punto', $html);
 
         $this->assertFalse(yourwork::shape($this->board(time()))['unsure']);
@@ -342,7 +342,7 @@ final class yourwork_test extends \advanced_testcase {
             'work' => ['heading' => 'Your work', 'seeall' => 'See all', 'short' => true] + $work,
         ]);
         $this->assertStringContainsString('method="mobile_work"', $home);
-        $this->assertStringContainsString('class="aty-event aty-aviso aty-urgent"', $home);
+        $this->assertStringContainsString('class="aty-event aty-aviso aty-nivel-urgent aty-urgent"', $home);
         $this->assertStringContainsString('inApp="true"', $home);
         $this->assertStringContainsString('class="aty-puerta aty-urgent"', $home);
         // The door's dot says what it means; an urgent line says so to screen readers, not only with its colour.
@@ -359,7 +359,7 @@ final class yourwork_test extends \advanced_testcase {
         $this->assertStringNotContainsString('3 groups', $home);
 
         $page = $OUTPUT->render_from_template('local_oksigeniaaty/mobile_work', [
-            'hasdoors' => true, 'hasalerts' => true, 'alerts' => $work['alerts'], 'doors' => $work['doors'],
+            'hasdoors' => true, 'hasalerts' => true, 'groups' => $work['groups'], 'doors' => $work['doors'],
             'alertsheading' => 'To sort out', 'servicesheading' => 'Your services',
         ]);
         $this->assertStringContainsString('One more', $page);
@@ -373,7 +373,7 @@ final class yourwork_test extends \advanced_testcase {
 
         $this->assertStringNotContainsString('on the web', $page);
         $beyond = $OUTPUT->render_from_template('local_oksigeniaaty/mobile_work', [
-            'hasdoors' => true, 'hasalerts' => true, 'alerts' => $work['alerts'], 'doors' => [],
+            'hasdoors' => true, 'hasalerts' => true, 'groups' => $work['groups'], 'doors' => [],
             'beyondlabel' => 'The whole list, on the web', 'beyondurl' => 'https://example.org/my/',
         ]);
         $this->assertStringContainsString('href="https://example.org/my/" capture="false" inApp="true"', $beyond);
@@ -389,11 +389,15 @@ final class yourwork_test extends \advanced_testcase {
         $home = $OUTPUT->render_from_template('local_oksigeniaaty/mobile_home', [
             'work' => ['heading' => 'Your work', 'seeall' => 'See all', 'short' => true] + $counted,
         ]);
-        $link = '<a class="aty-globito aty-globito-enlace aty-globito-urgente" core-link ' .
+        $link = '<a class="aty-globito aty-globito-enlace aty-nivel-urgent aty-globito-urgente" core-link ' .
             'href="https://example.org/canteen/missing" capture="false" inApp="true" ' .
-            'aria-label="7 to sort out in Canteen, something urgent">7</a>';
+            'aria-label="7 to sort out in Canteen, something urgent"><span class="aty-signo" aria-hidden="true">';
         $this->assertStringContainsString($link, $home);
-        $this->assertStringContainsString('<span class="aty-globito" role="img" aria-label="54 to sort out in Families', $home);
+        $this->assertMatchesRegularExpression('#</svg></span>\s*7</a>#', $home);
+        $this->assertStringContainsString(
+            '<span class="aty-globito aty-nivel-attend" role="img" aria-label="54 to sort out in Families',
+            $home
+        );
         $page = $OUTPUT->render_from_template('local_oksigeniaaty/mobile_work', [
             'hasdoors' => true, 'hasalerts' => false, 'alerts' => [], 'doors' => $counted['doors'],
             'servicesheading' => 'Your services',
@@ -406,9 +410,54 @@ final class yourwork_test extends \advanced_testcase {
                 + yourwork::shape(['doors' => [$board['doors'][0]], 'alerts' => [$board['alerts'][0]]]),
         ]);
         $this->assertStringContainsString('aty-puerta-abierta', $single);
-        $this->assertStringContainsString('aria-label="7 to sort out in Canteen, something urgent">7</span>', $single);
+        $this->assertStringContainsString('aria-label="7 to sort out in Canteen, something urgent"><span class="aty-signo"', $single);
+        $this->assertMatchesRegularExpression('#</svg></span>\s*7</span>#', $single);
 
         $none = $OUTPUT->render_from_template('local_oksigeniaaty/mobile_work', ['hasdoors' => false, 'none' => 'Nothing.']);
         $this->assertStringContainsString('Nothing.', $none);
+    }
+
+    /**
+     * The classes of the block's 0.6.0 (contract 4): each line, door and shortcut keeps its own, «today» is what someone
+     * waits for, and «See all» goes by class, in the block's order, with the name and the lines of each. An older block
+     * still gets urgent or waiting.
+     */
+    public function test_levels(): void {
+        global $OUTPUT;
+        $this->resetAfterTest();
+
+        $board = $this->board(time());
+        $board['alerts'] = [
+            ['text' => 'Two courses without a menu', 'url' => 'https://example.org/1', 'level' => 'urgent', 'urgent' => true,
+                'count' => 2],
+            ['text' => 'Eight books late', 'url' => 'https://example.org/2', 'level' => 'attend', 'count' => 8],
+            ['text' => 'Five books without a cover', 'url' => 'https://example.org/3', 'level' => 'review', 'count' => 5],
+            ['text' => 'Families to answer today', 'url' => 'https://example.org/4', 'level' => 'today', 'count' => 1],
+            ['text' => 'An old block\'s line', 'url' => 'https://example.org/5', 'count' => 1],
+        ];
+        $board['doors'][0]['level'] = 'review';
+        $board['doors'][0]['actions'][0] += ['count' => 5, 'level' => 'review'];
+        $work = yourwork::shape($board);
+
+        $this->assertSame(['urgent', 'attend', 'review', 'attend', 'attend'], array_column($work['alerts'], 'level'));
+        $this->assertSame('To review', $work['alerts'][2]['levellabel']);
+        $this->assertSame('review', $work['doors'][array_search('Canteen', array_column($work['doors'], 'title'))]['level']);
+        $groups = array_map(
+            fn(array $group): string => $group['level'] . ':' . $group['label'] . ':' . $group['linecount'],
+            $work['groups']
+        );
+        $this->assertSame(['urgent:Urgent:1', 'attend:To attend to:3', 'review:To review:1'], $groups);
+
+        $page = $OUTPUT->render_from_template('local_oksigeniaaty/mobile_work', [
+            'hasdoors' => true, 'hasalerts' => true, 'groups' => $work['groups'], 'doors' => $work['doors'],
+            'alertsheading' => 'To sort out', 'servicesheading' => 'Your services',
+        ]);
+        $this->assertStringContainsString('<h3 class="aty-grupo aty-nivel-review"><span class="aty-signo"', $page);
+        $this->assertStringContainsString(
+            '<span class="aty-grupo-nombre">To attend to</span><span class="aty-grupo-cuenta">3</span>',
+            $page
+        );
+        $this->assertStringContainsString('<span class="sr-only">To review: </span>Five books without a cover', $page);
+        $this->assertStringContainsString('<span class="aty-globito aty-nivel-review"><span class="aty-signo"', $page);
     }
 }

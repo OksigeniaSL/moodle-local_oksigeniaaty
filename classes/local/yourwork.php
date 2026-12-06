@@ -55,6 +55,13 @@ class yourwork {
     /** @var string How a plugin may join the parts of a name or a line of state, which the home shows with a comma. */
     private const PARTS = ' · ';
 
+    /**
+     * @var string[] The classes of what waits, from the block's 0.6.0 (contract 4), in the order its list goes: urgent;
+     *     a service that did not answer; what someone waits for (attend, which a plugin may still call «today»); and
+     *     what is to be reviewed. Each has its colour and its mark, never the colour alone.
+     */
+    public const LEVELS = ['urgent', 'unknown', 'attend', 'review'];
+
     /** @var string The block's board, which knows the contract and orders what the plugins give. */
     private const BOARD = '\block_oksigeniatembiapo\local\board';
 
@@ -142,6 +149,7 @@ class yourwork {
      *
      * @param array $board From the block's board::build(): doors (ordered) and alerts (the urgent first, then by when due).
      * @return array|null total (every alert known), unsure (a service did not answer), alerts («See all»'s, up to ALL_ALERTS),
+     *     groups (those alerts by class: level, label, alerts, linecount),
      *     beyondlabel and beyondurl (the line to the whole list, on the web), shown (the home's), hasshown, doors, single
      *     (one door with something waiting: the home opens it), hasmore (something only «See all» has), components; null
      *     without doors.
@@ -197,8 +205,19 @@ class yourwork {
         uksort($doors, fn(int $a, int $b): int => [$rank($doors[$a]), $place[$a]] <=> [$rank($doors[$b]), $place[$b]]);
         $doors = array_values($doors);
 
+        // «See all» by class, as the block's «To sort out»: each class with its mark, its name and how many lines.
+        $groups = [];
+        foreach (self::LEVELS as $level) {
+            $mine = array_values(array_filter($listed, fn(array $alert): bool => $alert['level'] === $level));
+            if ($mine) {
+                $groups[] = ['level' => $level, 'label' => self::levellabel($level), 'alerts' => $mine,
+                    'linecount' => count($mine)];
+            }
+        }
+
         return [
             'total' => $things(array_merge($urgent, $others)),
+            'groups' => $groups,
             'unsure' => (bool) $unknown,
             'alerts' => $listed,
             'hasalerts' => (bool) $alerts,
@@ -244,14 +263,22 @@ class yourwork {
                 ]) + $to + [
                     'count' => $waiting,
                     'hascount' => $waiting > 0,
+                    // The class of what waits behind it, as the block's 0.6.0 says it.
+                    'level' => self::level($action['level'] ?? '', 'attend'),
                     'isnew' => !empty($action['isnew']),
                 ];
             }
         }
         // How many lines of alerts: «4 pupils without a menu» is one line.
         $count = max(0, (int) ($door['alertcount'] ?? 0));
-        $urgent = !empty($door['urgent']);
         $silent = !empty($door['silent']);
+        // The class of its number, that of its most pressing line, as the block's 0.6.0 says it; with an older block, urgent
+        // or someone waits for it. None with nothing waiting.
+        $level = $silent ? 'unknown' : self::level(
+            $door['level'] ?? '',
+            !empty($door['urgent']) ? 'urgent' : ($count > 0 ? 'attend' : '')
+        );
+        $urgent = $level === 'urgent';
         $status = trim((string) ($door['status'] ?? ''));
         // How many things: the block's 0.5.0 says it (badge), with the first of them (badgeurl), which the number opens, and
         // what that first one is (badgetitle). An older block does not, and a number of lines would say less than there
@@ -288,7 +315,9 @@ class yourwork {
                     )
                     : ''),
             'silentlabel' => $silent ? get_string('yourwork:silent', 'local_oksigeniaaty') : '',
+            'levellabel' => self::levellabel($level),
         ]) + [
+            'level' => $level,
             'component' => (string) ($door['component'] ?? ''),
             'icon' => template::inert(self::icon($door['icon'] ?? ''), true),
             'alertcount' => $count,
@@ -318,21 +347,50 @@ class yourwork {
         if ($text === '' || $target === null) {
             return null;
         }
-        $unknown = !empty($alert['unknown']);
+        $unknown = !empty($alert['unknown']) || ($alert['level'] ?? '') === 'unknown';
+        // Its class, as the block's 0.6.0 says it; with an older block, urgent or someone waits for it.
+        $level = $unknown ? 'unknown' : self::level($alert['level'] ?? '', !empty($alert['urgent']) ? 'urgent' : 'attend');
 
         return template::inert([
             // All alike, without the full stop some plugins put and others do not («…» and «?» stay); the block's own line of
             // a service that did not answer is two sentences, whole.
             'text' => $unknown ? $text : preg_replace('/(?<!\.)\.$/u', '', $text),
             'service' => self::name(trim((string) ($alert['service'] ?? ''))),
+            'levellabel' => self::levellabel($level),
         ]) + [
             'icon' => template::inert(self::icon($alert['serviceicon'] ?? ''), true),
-            'urgent' => !$unknown && !empty($alert['urgent']),
+            'urgent' => $level === 'urgent',
             'unknown' => $unknown,
+            'level' => $level,
             // How many things the line is: one when the block does not say (older than 0.5.0); none when it says 0, or when
             // its service did not answer and nothing is known.
             'count' => $unknown ? 0 : (is_numeric($alert['count'] ?? null) ? max(0, (int) $alert['count']) : 1),
         ] + $target;
+    }
+
+    /**
+     * The class of something waiting, as the block says it, or another when it says none the app knows.
+     *
+     * @param mixed $given What the board gave.
+     * @param string $otherwise The class when it gave none, or '' for none.
+     * @return string One of LEVELS, or $otherwise.
+     */
+    private static function level($given, string $otherwise): string {
+        $level = is_string($given) ? strtolower(trim($given)) : '';
+        // What a plugin of contract 3 called «today» is what someone waits for.
+        $level = $level === 'today' ? 'attend' : $level;
+
+        return in_array($level, self::LEVELS, true) ? $level : $otherwise;
+    }
+
+    /**
+     * The name of a class, said to screen readers and over its lines in «See all».
+     *
+     * @param string $level One of LEVELS, or ''.
+     * @return string
+     */
+    private static function levellabel(string $level): string {
+        return $level === '' ? '' : get_string('yourwork:level:' . $level, 'local_oksigeniaaty');
     }
 
     /**

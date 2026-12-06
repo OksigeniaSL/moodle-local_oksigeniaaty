@@ -34,6 +34,7 @@
     * hasbadge, badgeshown, badgelabel, badgelinklabel, badgeto (url, browser) - How many things are waiting, as the
       bubble shows it («99+»), what it says whole, what it says when it opens the first of them (badgeto); without
       badgeto, the number opens nothing of its own.
+    * level - The class of its most pressing line (local\yourwork::LEVELS), which the bubble takes, colour and mark.
     * url, browser - Its main page, a page of the web: in the app's window, signed in, never through a plugin's handler of
       links (those are for the notices to readers and families, and may take a staff page to a reader's one); in the
       phone's browser for the pages a plugin wants there.
@@ -50,13 +51,13 @@
     <span class="aty-puerta-cab">
         <span class="aty-servicio-logo">{{#icon}}<img src="{{icon}}" alt="">{{/icon}}</span>
         {{#dot}}<span class="aty-puerta-punto" role="img" aria-label="{{alertlabel}}"></span>{{/dot}}
-        {{#hasbadge}}{{^badgeto}}<span class="aty-globito{{#urgent}} aty-globito-urgente{{/urgent}}" role="img" aria-label="{{badgelabel}}">{{badgeshown}}</span>{{/badgeto}}{{/hasbadge}}
+        {{#hasbadge}}{{^badgeto}}<span class="aty-globito aty-nivel-{{level}}{{#urgent}} aty-globito-urgente{{/urgent}}" role="img" aria-label="{{badgelabel}}">{{> local_oksigeniaaty/mobile_work_sign }}{{badgeshown}}</span>{{/badgeto}}{{/hasbadge}}
         {{#silent}}<span class="aty-duda" role="img" aria-label="{{silentlabel}}">?</span>{{/silent}}
     </span>
     <span class="aty-puerta-nombre">{{title}}</span>
     {{#short}}{{#statusshort}}<span class="aty-puerta-estado">{{statusshort}}</span>{{/statusshort}}{{/short}}
     {{^short}}{{#status}}<span class="aty-puerta-estado">{{status}}</span>{{/status}}{{/short}}
 </a>
-{{#hasbadge}}{{#badgeto}}<a class="aty-globito aty-globito-enlace{{#urgent}} aty-globito-urgente{{/urgent}}" core-link href="{{url}}" capture="false"{{^browser}} inApp="true"{{/browser}} aria-label="{{badgelinklabel}}">{{badgeshown}}</a>{{/badgeto}}{{/hasbadge}}
+{{#hasbadge}}{{#badgeto}}<a class="aty-globito aty-globito-enlace aty-nivel-{{level}}{{#urgent}} aty-globito-urgente{{/urgent}}" core-link href="{{url}}" capture="false"{{^browser}} inApp="true"{{/browser}} aria-label="{{badgelinklabel}}">{{> local_oksigeniaaty/mobile_work_sign }}{{badgeshown}}</a>{{/badgeto}}{{/hasbadge}}
 </div>
 {{/title}}

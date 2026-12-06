@@ -5,6 +5,16 @@ All notable changes to `local_oksigeniaaty` are listed here. The format follows
 
 ## [Unreleased]
 
+### Added (0.6.13-dev)
+
+- «Your work» paints each thing waiting by its class, as the dashboard block does from its 0.6.0 (contract 4): urgent
+  (red, a disc with «!»), to attend to (blue, a clock), to review (green and softer, a magnifying glass) and no news (the
+  ink of the text, «?» in a broken ring). A line has the mark of its class before the name of its service, and an urgent
+  one lies on the tint of its colour; the number of a door and of a shortcut takes the colour and the mark of its most
+  pressing line; «See all» goes by class, each with its mark, its name and how many lines. The colours are the block's,
+  for light and dark, the same on every site. «today», as a plugin of contract 3 may say it, is to attend to; with an
+  older block, a line is urgent or to attend to, as before.
+
 ### Fixed (0.6.12-dev)
 
 - A link to a page of an Oksigenia plugin for which the app has no screen of its own opens inside the app, in its own

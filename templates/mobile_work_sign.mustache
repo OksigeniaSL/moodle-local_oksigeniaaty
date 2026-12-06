@@ -1,0 +1,35 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_oksigeniaaty/mobile_work_sign
+
+    The mark of a class of «Your work» (local\yourwork::LEVELS), the same four drawings as the dashboard block's: a disc
+    with «!» for the urgent, a clock for what someone waits for, a magnifying glass for what is to be reviewed, and a
+    question mark in a broken ring for a service that did not answer. All four are there, and the class of what holds
+    them (aty-nivel-urgent, aty-nivel-attend…) shows its own; the colour comes from it too. Only a drawing: what it says
+    is said in words beside it.
+
+    Classes required for JS:
+    * none
+
+    Context variables required for this template:
+    * none
+
+    Example context (json):
+    {}
+}}
+<span class="aty-signo" aria-hidden="true"><svg class="aty-signo-urgent" viewBox="0 0 20 20" focusable="false"><circle class="aty-signo-disco" cx="10" cy="10" r="8.25"/><path d="M10 5.75v5"/><circle class="aty-signo-gota" cx="10" cy="14.1" r="1.1"/></svg><svg class="aty-signo-attend" viewBox="0 0 20 20" focusable="false"><circle cx="10" cy="10" r="7.25"/><path d="M10 6.25V10l2.6 1.6"/></svg><svg class="aty-signo-review" viewBox="0 0 20 20" focusable="false"><circle cx="8.6" cy="8.6" r="5.35"/><path d="M12.6 12.6l4.4 4.4"/></svg><svg class="aty-signo-unknown" viewBox="0 0 20 20" focusable="false"><circle cx="10" cy="10" r="8.25"/><path d="M7.7 7.9a2.35 2.35 0 1 1 3.6 2c-.85.55-1.3 1-1.3 1.9"/><circle class="aty-signo-punto" cx="10" cy="14.5" r="1.05"/></svg></span>

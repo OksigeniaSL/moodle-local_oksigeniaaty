@@ -254,6 +254,7 @@ class mobile {
             'hasdoors' => $work !== null,
             'hasalerts' => $work !== null && $work['hasalerts'],
             'alerts' => $work['alerts'] ?? [],
+            'groups' => $work['groups'] ?? [],
             'beyondlabel' => $work['beyondlabel'] ?? '',
             'beyondurl' => $work['beyondurl'] ?? '',
             'doors' => $work['doors'] ?? [],

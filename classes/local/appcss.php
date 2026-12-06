@@ -533,6 +533,67 @@ button.aty-bloque-pie { width: 100%; border: 0; border-top: 1px solid rgba(var(-
 .aty-puerta-abierta-aviso .aty-event-name { flex: 1 1 auto; min-width: 0; font-weight: 700; line-height: 1.3; }
 .aty-puerta-abierta-aviso.aty-urgent .aty-event-name { color: var(--ion-color-danger); }
 .aty-puerta-abierta-aviso.aty-mas .aty-event-name { color: var(--primary); }
+/* The classes of what waits (the block's 0.6.0, contract 4): urgent, someone waits for it, to review, and a service that
+   did not answer. Each has its colour, for light and for dark, and its mark, never the colour alone. They are the
+   block's, the same on every site, as the colour of danger is. */
+.aty-nivel-urgent { --aty-n: #B42318; --aty-n-on: #FFFFFF; --aty-n-tint: rgba(180, 35, 24, .08); }
+.aty-nivel-attend { --aty-n: #1E5BB8; --aty-n-on: #FFFFFF; --aty-n-tint: rgba(30, 91, 184, .09); }
+.aty-nivel-review { --aty-n: #0F6E4C; --aty-n-on: #FFFFFF; --aty-n-tint: rgba(15, 110, 76, .11); }
+.aty-nivel-unknown { --aty-n: var(--ion-text-color); --aty-n-on: var(--ion-item-background, var(--ion-background-color));
+    --aty-n-tint: rgba(var(--ion-text-color-rgb, 0, 0, 0), .07); }
+:root.dark .aty-nivel-urgent, :root .dark .aty-nivel-urgent { --aty-n: #FF8F80; --aty-n-on: #2B0C08;
+    --aty-n-tint: rgba(255, 143, 128, .12); }
+:root.dark .aty-nivel-attend, :root .dark .aty-nivel-attend { --aty-n: #8CB8FF; --aty-n-on: #0C1D3B;
+    --aty-n-tint: rgba(140, 184, 255, .13); }
+:root.dark .aty-nivel-review, :root .dark .aty-nivel-review { --aty-n: #6CD6A3; --aty-n-on: #062A1C;
+    --aty-n-tint: rgba(108, 214, 163, .13); }
+/* The mark: the four drawings are there, the class shows its own. */
+.aty-signo { display: inline-flex; flex: 0 0 auto; color: var(--aty-n, currentColor); }
+.aty-signo svg { display: none; width: 18px; height: 18px; overflow: visible; fill: none; stroke: currentColor;
+    stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.aty-nivel-urgent .aty-signo-urgent, .aty-nivel-attend .aty-signo-attend, .aty-nivel-review .aty-signo-review,
+.aty-nivel-unknown .aty-signo-unknown { display: block; }
+.aty-signo .aty-signo-disco { fill: currentColor; stroke: none; }
+.aty-signo-urgent path { stroke: var(--aty-n-on); stroke-width: 2.1; }
+.aty-signo-gota { fill: var(--aty-n-on); stroke: none; }
+.aty-signo-attend circle, .aty-signo-review circle { fill: var(--aty-n-tint); }
+.aty-signo-review path { stroke-width: 2; }
+.aty-signo-unknown circle:first-child { stroke-width: 1.5; stroke-dasharray: 3.2 1.98; }
+.aty-signo-punto { fill: currentColor; stroke: none; }
+/* A line: the mark before the name of its service; an urgent one also lies on the tint of its colour. */
+.aty-nivel-linea { display: flex; align-items: center; gap: 6px; }
+.aty-nivel-linea .aty-signo svg { width: 16px; height: 16px; }
+.aty-aviso.aty-nivel-urgent { background: linear-gradient(var(--aty-n-tint), var(--aty-n-tint)),
+    var(--ion-item-background, var(--ion-background-color)); }
+/* «See all», by class, as the block's «To sort out»: the mark, the name and how many lines over each class; its lines
+   then need no mark of their own. */
+.aty-grupo { display: flex; align-items: center; gap: 8px; margin: 14px 4px 2px; color: var(--aty-n); font-size: 1rem;
+    font-weight: 800; line-height: 1.2; }
+.aty-grupo:first-child { margin-top: 2px; }
+.aty-grupo .aty-signo svg { width: 20px; height: 20px; }
+.aty-grupo-cuenta { min-width: 26px; box-sizing: border-box; padding: 2px 8px; border-radius: 999px;
+    background: var(--aty-n-tint); color: var(--aty-n); font-size: .8rem; font-variant-numeric: tabular-nums;
+    text-align: center; }
+.aty-grupos .aty-nivel-linea .aty-signo { display: none; }
+/* The bubble of a door or a shortcut, in the colour of its class and with its mark: filled for the urgent and for what
+   someone waits for, a soft one for what is to be reviewed. */
+.aty-globito.aty-nivel-urgent, :root.dark .aty-globito.aty-nivel-urgent, :root .dark .aty-globito.aty-nivel-urgent,
+.aty-globito.aty-nivel-attend, :root.dark .aty-globito.aty-nivel-attend, :root .dark .aty-globito.aty-nivel-attend {
+    display: inline-flex; align-items: center; gap: 3px; padding: 0 8px 0 6px; border-color: var(--aty-n);
+    background: var(--aty-n); color: var(--aty-n-on); }
+.aty-globito.aty-nivel-review, :root.dark .aty-globito.aty-nivel-review, :root .dark .aty-globito.aty-nivel-review {
+    display: inline-flex; align-items: center; gap: 3px; padding: 0 8px 0 6px; border-color: var(--aty-n);
+    background: var(--aty-n-tint); color: var(--aty-n); }
+.aty-globito .aty-signo { color: currentColor; }
+.aty-globito .aty-signo svg { width: 13px; height: 13px; stroke-width: 2.2; }
+.aty-globito .aty-signo-disco { display: none; }
+.aty-globito .aty-signo-urgent path { stroke: currentColor; stroke-width: 2.6; }
+.aty-globito .aty-signo-gota { fill: currentColor; }
+.aty-globito .aty-signo-attend circle, .aty-globito .aty-signo-review circle { fill: none; }
+.aty-atajo .aty-globito .aty-signo svg { width: 11px; height: 11px; }
+/* One door open on the home: each line with its mark where the dot was. */
+.aty-puerta-abierta-aviso > .aty-signo { margin: 0 10px; }
+.aty-puerta-abierta-aviso.aty-nivel-urgent .aty-event-name { color: var(--aty-n); }
 :root.dark .aty-puerta-abierta-aviso.aty-mas .aty-event-name, :root .dark .aty-puerta-abierta-aviso.aty-mas .aty-event-name {
     color: var(--ion-text-color); }
 .aty-puerta-abierta.aty-urgent { box-shadow: 0 0 0 2px var(--ion-color-danger), var(--aty-card-shadow); }

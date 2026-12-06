@@ -26,10 +26,12 @@
     * none
 
     Context variables required for this template:
-    * alertsheading, hasalerts, alerts (mobile_work_alert) - What is waiting.
+    * alertsheading, hasalerts, groups (level, label, linecount, alerts: mobile_work_alert) - What is waiting, by class,
+      as the block's «To sort out»: each class with its mark, its name and how many lines, then its lines.
     * beyondlabel, beyondurl - The line to the rest, on the web; none when there is no rest.
     * servicesheading, doors (mobile_work_door, with hasactions and actions: label, url, browser, hascount, countshown and
-      countlabel, how many things wait behind it, as the bubble shows it and whole, and isnew, a new function of the service) - The services.
+      countlabel, how many things wait behind it, as the bubble shows it and whole, level, its class, and isnew, a new
+      function of the service) - The services.
     * hasdoors, none - Whether there is anything; the line for when there is not.
     * since - When the page was made (see local_oksigeniaaty/mobile_since).
 
@@ -45,10 +47,13 @@
     {{#hasdoors}}
     {{#hasalerts}}
     <h2 class="aty-section">{{alertsheading}}</h2>
-    <div class="aty-agenda">
+    <div class="aty-agenda aty-grupos">
+        {{#groups}}
+        <h3 class="aty-grupo aty-nivel-{{level}}">{{> local_oksigeniaaty/mobile_work_sign }}<span class="aty-grupo-nombre">{{label}}</span><span class="aty-grupo-cuenta">{{linecount}}</span></h3>
         {{#alerts}}
         {{> local_oksigeniaaty/mobile_work_alert }}
         {{/alerts}}
+        {{/groups}}
         {{#beyondlabel}}
         <a class="aty-event aty-aviso aty-mas" core-link href="{{beyondurl}}" capture="false" inApp="true">
             <span class="aty-event-body"><span class="aty-event-name">{{beyondlabel}}</span></span>
@@ -68,7 +73,7 @@
                 <a class="aty-atajo" core-link href="{{url}}" capture="false"{{^browser}} inApp="true"{{/browser}}>
                     {{label}}
                     {{#isnew}}<span class="aty-nuevo">{{#str}} yourwork:new, local_oksigeniaaty {{/str}}</span>{{/isnew}}
-                    {{#hascount}}<span class="aty-globito"><span aria-hidden="true">{{countshown}}</span><span class="sr-only">{{countlabel}}</span></span>{{/hascount}}
+                    {{#hascount}}<span class="aty-globito aty-nivel-{{level}}">{{> local_oksigeniaaty/mobile_work_sign }}<span aria-hidden="true">{{countshown}}</span><span class="sr-only">{{countlabel}}</span></span>{{/hascount}}
                 </a>
                 {{/actions}}
             </div>
