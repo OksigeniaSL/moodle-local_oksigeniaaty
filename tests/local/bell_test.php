@@ -53,28 +53,29 @@ final class bell_test extends \advanced_testcase {
     }
 
     /**
-     * Send Moodle's «new sign-in» notice to a person, as Moodle does.
+     * Moodle's «new sign-in» notice to a person, as Moodle leaves it once its ways have run: kept, in the web's bell when
+     * it went there, and the event that says it was sent.
+     *
+     * Not through message_send(): on PostgreSQL the tests run inside a transaction, and Moodle holds the ways and that
+     * event until it is committed, so they would never run here.
      *
      * @param \stdClass $user Whom to.
+     * @param bool $webbell Whether it went to the web's bell.
      * @return \stdClass The notification as it is kept afterwards.
      */
-    private function send(\stdClass $user): \stdClass {
+    private function notice(\stdClass $user, bool $webbell): \stdClass {
         global $DB;
 
-        $message = new \core\message\message();
-        $message->courseid = SITEID;
-        $message->component = 'moodle';
-        $message->name = 'newlogin';
-        $message->userfrom = \core_user::get_noreply_user();
-        $message->userto = $user;
-        $message->subject = 'New sign-in';
-        $message->fullmessage = 'Someone signed in.';
-        $message->fullmessageformat = FORMAT_PLAIN;
-        $message->fullmessagehtml = '';
-        $message->smallmessage = 'Someone signed in.';
-        $message->notification = 1;
-        $id = message_send($message);
-        $this->assertNotEmpty($id);
+        $id = $DB->insert_record('notifications', (object) [
+            'useridfrom' => \core_user::NOREPLY_USER, 'useridto' => $user->id, 'subject' => 'New sign-in',
+            'fullmessage' => 'Someone signed in.', 'fullmessageformat' => FORMAT_PLAIN, 'fullmessagehtml' => '',
+            'smallmessage' => 'Someone signed in.', 'component' => 'moodle', 'eventtype' => 'newlogin',
+            'timecreated' => time(),
+        ]);
+        if ($webbell) {
+            $DB->insert_record('message_popup_notifications', (object) ['notificationid' => $id]);
+        }
+        \core\event\notification_sent::create_from_ids(\core_user::NOREPLY_USER, (int) $user->id, $id, SITEID)->trigger();
 
         return $DB->get_record('notifications', ['id' => $id], '*', MUST_EXIST);
     }
@@ -83,22 +84,20 @@ final class bell_test extends \advanced_testcase {
      * Only by e-mail: kept, but read, so it does not light the app's bell.
      */
     public function test_mail_only_is_read(): void {
-        $this->redirectEmails();
         $user = $this->getDataGenerator()->create_user();
         set_user_preference(self::PREF, 'email', $user);
 
-        $this->assertNotNull($this->send($user)->timeread);
+        $this->assertNotNull($this->notice($user, false)->timeread);
     }
 
     /**
      * To the web's bell: unread, as on the web.
      */
     public function test_web_bell_stays_unread(): void {
-        $this->redirectEmails();
         $user = $this->getDataGenerator()->create_user();
         set_user_preference(self::PREF, 'email,popup', $user);
 
-        $this->assertNull($this->send($user)->timeread);
+        $this->assertNull($this->notice($user, true)->timeread);
     }
 
     /**
@@ -107,16 +106,15 @@ final class bell_test extends \advanced_testcase {
     public function test_app_way_counts_only_when_on(): void {
         global $DB;
 
-        $this->redirectEmails();
         $user = $this->getDataGenerator()->create_user();
         set_user_preference(self::PREF, 'email,airnotifier', $user);
         $this->assertTrue(bell::to_app((int) $user->id, 'moodle', 'newlogin'));
-        $this->assertNull($this->send($user)->timeread);
+        $this->assertNull($this->notice($user, false)->timeread);
 
         $DB->set_field('message_processors', 'enabled', 0, ['name' => 'airnotifier']);
         get_message_processors(true, true);
         $this->assertFalse(bell::to_app((int) $user->id, 'moodle', 'newlogin'));
-        $this->assertNotNull($this->send($user)->timeread);
+        $this->assertNotNull($this->notice($user, false)->timeread);
     }
 
     /**
