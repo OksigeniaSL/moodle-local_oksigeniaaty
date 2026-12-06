@@ -161,6 +161,13 @@ function xmldb_local_oksigeniaaty_upgrade($oldversion): bool {
         upgrade_plugin_savepoint(true, 2026112901, 'local', 'oksigeniaaty');
     }
 
+    // Since 0.6.12, the app's bell counts only what reached the web's bell or the app: what was already there unread and
+    // went only by e-mail is marked as read once (local\bell).
+    if ($oldversion < 2026120600) {
+        \local_oksigeniaaty\local\bell::tidy();
+        upgrade_plugin_savepoint(true, 2026120600, 'local', 'oksigeniaaty');
+    }
+
     // Any release may change the generated CSS: always point mobilecssurl at the new version, so the app and the CDN
     // refetch the stylesheet. (Campus found 0.5.21 left the 0.5.20 URL in place.)
     local_oksigeniaaty_refresh_appcss();

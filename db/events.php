@@ -46,4 +46,9 @@ $observers = [
         'eventname' => '\local_oksigeniafamily\event\adult_updated',
         'callback' => '\local_oksigeniaaty\observer::family_adult_updated',
     ],
+    // A notification that reached neither the web's bell nor the app does not light the app's bell (local\bell).
+    [
+        'eventname' => '\core\event\notification_sent',
+        'callback' => '\local_oksigeniaaty\observer::notification_sent',
+    ],
 ];

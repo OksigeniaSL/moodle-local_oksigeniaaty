@@ -113,8 +113,6 @@ final class yourwork_test extends \advanced_testcase {
         $this->assertSame($shown, array_column($work['shown'], 'text'));
         $this->assertTrue($work['hasmore']);
         $this->assertSame(5, $work['total']);
-        $this->assertSame('2 more to sort out', $work['morelabel']);
-        $this->assertFalse($work['moreurgent']);
         $this->assertSame('', $work['beyondlabel']);
         [$missing, $ana] = $work['alerts'];
         $this->assertTrue($missing['urgent']);
@@ -179,9 +177,9 @@ final class yourwork_test extends \advanced_testcase {
         // Lines: 4 + 54 + 0 + 2 + 1 things known (a line that says 0 adds nothing); the one that did not answer, nothing.
         $this->assertSame(61, $work['total']);
         $this->assertSame([4, 54, 0, 2, 1, 0], array_column($work['alerts'], 'count'));
-        // On the home, the two urgent and the one that did not answer; the rest, Ana's 54, «Notes to review» and the two of
-        // «One more», are 56 things.
-        $this->assertSame('56 more to sort out', $work['morelabel']);
+        // On the home, the two urgent and the one that did not answer; the rest, in «See all», with no line that only counts.
+        $this->assertTrue($work['hasmore']);
+        $this->assertArrayNotHasKey('morelabel', $work);
         // Lines that count nothing of their own still say that something waits.
         $zero = $board;
         $zero['alerts'] = array_map(fn(array $alert): array => ['count' => 0] + $alert, $board['alerts']);
@@ -190,7 +188,7 @@ final class yourwork_test extends \advanced_testcase {
     }
 
     /**
-     * Past what «See all» shows, the line to the web counts the things left, not the lines.
+     * Past what «See all» shows, a line leads to the whole list on the web, and says where, not how many.
      */
     public function test_counts_beyond(): void {
         $this->resetAfterTest();
@@ -200,7 +198,7 @@ final class yourwork_test extends \advanced_testcase {
         $work = yourwork::shape($board);
 
         $this->assertSame(10 * (yourwork::ALL_ALERTS + 2), $work['total']);
-        $this->assertSame('20 more to sort out, on the web', $work['beyondlabel']);
+        $this->assertSame('The whole list, on the web', $work['beyondlabel']);
     }
 
     /**
@@ -233,18 +231,14 @@ final class yourwork_test extends \advanced_testcase {
 
         $this->assertSame(68, $work['total']);
         $this->assertSame(array_map(fn(int $i): string => 'Urgent ' . $i, range(1, 6)), array_column($work['shown'], 'text'));
-        $this->assertSame('62 more to sort out', $work['morelabel']);
-        $this->assertTrue($work['moreurgent']);
         $this->assertCount(yourwork::ALL_ALERTS, $work['alerts']);
-        $this->assertSame('18 more to sort out, on the web', $work['beyondlabel']);
+        $this->assertSame('The whole list, on the web', $work['beyondlabel']);
         $this->assertSame($CFG->wwwroot . '/my/', $work['beyondurl']);
 
         // Two urgent: both, and one more to make three.
         $board['alerts'] = array_merge([$alert(1, true), $alert(2, true)], [$alert(1, false), $alert(2, false)]);
         $work = yourwork::shape($board);
         $this->assertSame(['Urgent 1', 'Urgent 2', 'Waiting 1'], array_column($work['shown'], 'text'));
-        $this->assertSame('1 more to sort out', $work['morelabel']);
-        $this->assertFalse($work['moreurgent']);
     }
 
     /**
@@ -274,7 +268,6 @@ final class yourwork_test extends \advanced_testcase {
         $this->assertTrue($work['unsure']);
         $this->assertSame(5, $work['total']);
         $this->assertSame(['4 pupils without a menu', 'A screen gives no sign', $says], array_column($work['shown'], 'text'));
-        $this->assertSame('3 more to sort out', $work['morelabel']);
 
         // Even with more urgent ones than the home or «See all» show.
         $many = array_map(fn(int $i): array => ['text' => 'Urgent ' . $i, 'url' => 'https://example.org/' . $i,
@@ -282,10 +275,9 @@ final class yourwork_test extends \advanced_testcase {
         $full = yourwork::shape(['doors' => $board['doors'], 'alerts' => array_merge($many, [$silent])]);
         $this->assertCount(yourwork::HOME_URGENT + 1, $full['shown']);
         $this->assertSame($says, end($full['shown'])['text']);
-        $this->assertSame('54 more to sort out', $full['morelabel']);
         $this->assertCount(yourwork::ALL_ALERTS + 1, $full['alerts']);
         $this->assertSame($says, end($full['alerts'])['text']);
-        $this->assertSame('10 more to sort out, on the web', $full['beyondlabel']);
+        $this->assertSame('The whole list, on the web', $full['beyondlabel']);
 
         $home = $OUTPUT->render_from_template('local_oksigeniaaty/mobile_home', [
             'work' => ['heading' => 'Your work', 'seeall' => 'See all', 'short' => true] + $work,
@@ -318,7 +310,6 @@ final class yourwork_test extends \advanced_testcase {
         $board['doors'][0]['actions'] = [];
 
         $this->assertFalse(yourwork::shape($board)['hasmore']);
-        $this->assertSame('', yourwork::shape($board)['morelabel']);
         $this->assertNull(yourwork::shape(['doors' => [], 'alerts' => $board['alerts']]));
         $this->assertNull(yourwork::shape(['doors' => [['title' => 'No address']]]));
     }
@@ -360,9 +351,9 @@ final class yourwork_test extends \advanced_testcase {
         $this->assertStringNotContainsString('aty-puerta-avisos', $home);
         $this->assertStringContainsString('<span class="sr-only">Urgent: </span>4 pupils without a menu', $home);
         $this->assertStringNotContainsString('<span class="sr-only">Urgent: </span>Ana', $home);
-        // The rest, behind a line that says how many and opens «See all».
-        $this->assertStringContainsString('2 more to sort out', $home);
-        $this->assertSame(2, substr_count($home, 'method="mobile_work"'));
+        // The rest, in «See all», with no line that only says how many more.
+        $this->assertStringNotContainsString('more to sort out', $home);
+        $this->assertSame(1, substr_count($home, 'method="mobile_work"'));
         $this->assertStringNotContainsString('One more', $home);
         $this->assertStringContainsString('12 screens on', $home);
         $this->assertStringNotContainsString('3 groups', $home);
@@ -383,7 +374,7 @@ final class yourwork_test extends \advanced_testcase {
         $this->assertStringNotContainsString('on the web', $page);
         $beyond = $OUTPUT->render_from_template('local_oksigeniaaty/mobile_work', [
             'hasdoors' => true, 'hasalerts' => true, 'alerts' => $work['alerts'], 'doors' => [],
-            'beyondlabel' => '18 more to sort out, on the web', 'beyondurl' => 'https://example.org/my/',
+            'beyondlabel' => 'The whole list, on the web', 'beyondurl' => 'https://example.org/my/',
         ]);
         $this->assertStringContainsString('href="https://example.org/my/" capture="false" inApp="true"', $beyond);
 

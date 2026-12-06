@@ -64,6 +64,18 @@ $addons = [
                     'icon' => 'fas-bell',
                 ],
             ],
+            // Never in a menu: its init only teaches the app to open the pages of Oksigenia plugins inside it, with the
+            // session started, from a notice or a text (app/mobile-links.js).
+            'links' => [
+                'delegate' => 'CoreMainMenuDelegate',
+                'init' => 'links_init',
+                'method' => 'links_init',
+                'displaydata' => [
+                    'title' => 'pluginname',
+                    'icon' => 'fas-link',
+                ],
+                'priority' => 0,
+            ],
             'calendar' => [
                 'delegate' => 'CoreUserDelegate',
                 'method' => 'mobile_calendar',
@@ -79,6 +91,7 @@ $addons = [
             ['home:tab', 'local_oksigeniaaty'],
             ['calendarapp:title', 'local_oksigeniaaty'],
             ['channels:title', 'local_oksigeniaaty'],
+            ['pluginname', 'local_oksigeniaaty'],
         ],
     ],
 ];

@@ -337,6 +337,29 @@ class mobile {
     }
 
     /**
+     * What the app runs when it starts: a link to a page of an Oksigenia plugin that the app has no screen for, in a
+     * notice or in a text, opens inside the app with the session started (app/mobile-links.js). Never in a menu.
+     *
+     * The paths that plugins want in the phone's browser go before the file, so the app needs nothing new to know them.
+     *
+     * @param array $args The arguments the app sends.
+     * @return array The javascript; the handler itself stays disabled.
+     */
+    public static function links_init(array $args): array {
+        global $CFG;
+
+        $script = (string) file_get_contents($CFG->dirroot . '/local/oksigeniaaty/app/mobile-links.js');
+        $paths = json_encode(\local_oksigeniaaty\local\browserpages::paths(), JSON_UNESCAPED_SLASHES);
+
+        return [
+            'templates' => [],
+            'javascript' => $script === '' ? '' : 'var atyBrowserPaths = ' . $paths . ";\n" . $script,
+            'otherdata' => [],
+            'disabled' => true,
+        ];
+    }
+
+    /**
      * "Where to get your notices".
      *
      * @param array $args The arguments the app sends.

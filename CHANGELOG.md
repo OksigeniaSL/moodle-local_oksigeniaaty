@@ -5,6 +5,22 @@ All notable changes to `local_oksigeniaaty` are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed (0.6.12-dev)
+
+- A link to a page of an Oksigenia plugin for which the app has no screen of its own opens inside the app, in its own
+  browser and with the session started, as the doors of the home do: the button of a notice did nothing, and a link in
+  its text left for the phone's browser, which asked to sign in again (`app/mobile-links.js`, loaded by the `links`
+  handler, which never shows in a menu). A page a plugin wants in the phone's browser still goes there; the button of an
+  e-mail (`go.php`) opens as the page it leads to; any plugin's own handler for a page wins. Site administrators are
+  still asked to sign in: Moodle gives them no automatic sign-in from the app (`autologinnotallowedtoadmins`).
+- The app's bell counts what reached the web's bell or the app, nothing else. A notification that went only by e-mail,
+  or only by another way that is not a screen, is marked as read when it is sent, as Moodle does when a person turns off
+  every way: it stays in the app's list. On a school's site an administrator had 68 unread in the app and 39 on the web.
+  On upgrade, what was already there unread and reached no screen is marked as read once (`local\bell`).
+- The home no longer has a line that only says how many more things there are («46 more to sort out»): they are in «See
+  all» and in the count of each door. At the end of «See all», the line to the web says where the whole list is, not how
+  many are left.
+
 ### Added (0.6.11-dev)
 
 - A child known only by their key in Oksigenia Family (a nursery's youngest, who have no account) has a card on the

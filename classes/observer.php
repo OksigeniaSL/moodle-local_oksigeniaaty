@@ -52,6 +52,21 @@ class observer {
     }
 
     /**
+     * A notification has been sent: if it went only by e-mail or another way that is not a screen, it does not light the
+     * app's bell (local\bell). Never in the way of the sending.
+     *
+     * @param \core\event\notification_sent $event The event.
+     * @return void
+     */
+    public static function notification_sent(\core\event\notification_sent $event): void {
+        try {
+            \local_oksigeniaaty\local\bell::sent((int) $event->objectid);
+        } catch (\Throwable $e) {
+            debugging('Aty: the bell could not look at a notification: ' . $e->getMessage(), DEBUG_DEVELOPER);
+        }
+    }
+
+    /**
      * An adult has left their family: the account the app made for them goes too. A real account of the site stays.
      *
      * @param \core\event\base $event The family plugin's event.

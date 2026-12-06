@@ -575,4 +575,18 @@ final class mobile_test extends \advanced_testcase {
         $this->assertSame('Fracciones', $events[0]['name']);
         $this->assertSame((int) $adult->id, (int) \core_calendar\local\event\container::get_requesting_user());
     }
+
+    /**
+     * The links of Oksigenia's pages: the app gets the handler, with the pages plugins want in the phone's browser before
+     * it, and never a menu entry.
+     */
+    public function test_links_init(): void {
+        $result = mobile::links_init([]);
+
+        $this->assertTrue($result['disabled']);
+        $this->assertStringStartsWith('var atyBrowserPaths = [', $result['javascript']);
+        $this->assertStringContainsString("this.name = 'local_oksigeniaaty_pages';", $result['javascript']);
+        $this->assertStringContainsString('openInAppWithAutoLogin', $result['javascript']);
+        $this->assertSame([], $result['templates']);
+    }
 }

@@ -142,9 +142,9 @@ class yourwork {
      *
      * @param array $board From the block's board::build(): doors (ordered) and alerts (the urgent first, then by when due).
      * @return array|null total (every alert known), unsure (a service did not answer), alerts («See all»'s, up to ALL_ALERTS),
-     *     beyondlabel and beyondurl (the line to the rest, on the web), shown (the home's), hasshown, morelabel and moreurgent
-     *     (the home's line to the rest), doors, single (one door with something waiting: the home opens it), hasmore
-     *     (something only «See all» has), components; null without doors.
+     *     beyondlabel and beyondurl (the line to the whole list, on the web), shown (the home's), hasshown, doors, single
+     *     (one door with something waiting: the home opens it), hasmore (something only «See all» has), components; null
+     *     without doors.
      */
     public static function shape(array $board): ?array {
         global $CFG;
@@ -167,8 +167,9 @@ class yourwork {
             }
         }
         // The urgent first, up to six, then the services that did not answer, always, and the others up to three in all; the
-        // rest, behind a line that says how many and opens «See all», marked when urgent ones are among them. A hard limit: a
-        // service that piles up a hundred alerts does not make the home a list of a hundred.
+        // rest, in «See all» and in the count of each door. No line that only says how many more: a count with nothing of
+        // its own is noise (6 December 2026). A hard limit: a service that piles up a hundred alerts does not make the home a
+        // list of a hundred.
         $unknown = array_values(array_filter($alerts, fn(array $alert): bool => $alert['unknown']));
         $urgent = array_values(array_filter($alerts, fn(array $alert): bool => $alert['urgent']));
         $others = array_values(array_filter($alerts, fn(array $alert): bool => !$alert['urgent'] && !$alert['unknown']));
@@ -201,17 +202,11 @@ class yourwork {
             'unsure' => (bool) $unknown,
             'alerts' => $listed,
             'hasalerts' => (bool) $alerts,
-            // Past what «See all» shows, the whole list is the dashboard's block, on the web.
-            'beyondlabel' => $beyond
-                ? template::inert(get_string('yourwork:moreweb', 'local_oksigeniaaty', $things($beyond)))
-                : '',
+            // Past what «See all» shows, the whole list is the dashboard's block, on the web: the line says where, not how many.
+            'beyondlabel' => $beyond ? template::inert(get_string('yourwork:wholeweb', 'local_oksigeniaaty')) : '',
             'beyondurl' => template::inert($CFG->wwwroot . '/my/', true),
             'shown' => $shown,
             'hasshown' => (bool) $shown,
-            'morelabel' => $hidden
-                ? template::inert(get_string('yourwork:more', 'local_oksigeniaaty', $things($hidden)))
-                : '',
-            'moreurgent' => count($urgent) > self::HOME_URGENT,
             'doors' => $doors,
             // One door only, with something waiting: its lines go inside it (mobile_home_work), not in a list over it that
             // says the same thing.
