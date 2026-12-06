@@ -471,6 +471,35 @@ final class homecards_test extends \advanced_testcase {
         $this->assertStringNotContainsString('@if', $block['block']['html']);
         $this->assertSame('mobile_canteen', $block['block']['open']['method']);
 
+        // A button inside the block opens where its foot does; with an address, a link; with nowhere to go, nothing.
+        $inside = homecards::clean([
+            'heading' => 'Day',
+            'block' => [
+                'html' => '<p>A message <button type="button" class="r" data-aty-open>Answer</button>'
+                    . ' <button data-aty-open="x" onclick="1">Read it</button></p>',
+                'title' => 'Day', 'open' => ['method' => 'mobile_day', 'args' => ['child' => 28]], 'openlabel' => 'All the day',
+            ],
+        ], 'local_x', true);
+        $out = $inside['block']['html'];
+        $this->assertStringNotContainsString('data-aty-open', $out);
+        $this->assertSame(2, substr_count($out, 'core-site-plugins-new-content component="local_x" method="mobile_day"'));
+        $this->assertStringContainsString('[args]="{&quot;child&quot;:28}"', $out);
+        $this->assertStringContainsString('<button type="button" class="r" core-site-plugins-new-content', $out);
+        $linked = homecards::clean([
+            'heading' => 'Day',
+            'block' => [
+                'html' => '<p><a data-aty-open>Read it</a> <button data-aty-open>Answer</button></p>', 'title' => 'Day',
+                'open' => ['url' => 'https://school.example/local/x/day.php?child=28'], 'openlabel' => 'All the day',
+            ],
+        ], 'local_x', true)['block']['html'];
+        $this->assertStringContainsString('<a core-link href="https://school.example/local/x/day.php?child=28"', $linked);
+        $this->assertStringContainsString('<button>Answer</button>', $linked);
+        $nowhere = homecards::clean([
+            'heading' => 'Day',
+            'block' => ['html' => '<p><button data-aty-open>Answer</button></p>', 'title' => 'Day'],
+        ], 'local_x', true)['block']['html'];
+        $this->assertSame('<p><button>Answer</button></p>', $nowhere);
+
         // Named references of braces, and any at sign (an address would leave the page blank).
         $named = homecards::clean([
             'heading' => 'Canteen',

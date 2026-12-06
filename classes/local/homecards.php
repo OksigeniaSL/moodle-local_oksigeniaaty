@@ -40,6 +40,8 @@ namespace local_oksigeniaaty\local;
  * - block (array): the plugin's own block on the child's page, which Aty frames with its title and its way to all of it:
  *   html (the block's body, already rendered by the plugin from inert data: norm 9), title, icon (fas-*), open (where
  *   its foot leads, as any other target) and openlabel. Without a block, the card's rows go in a frame of the same look.
+ *   A <button data-aty-open> (or an <a data-aty-open>, when the foot leads to an address) in the body opens where the
+ *   foot does.
  * - A row may carry cover: a data: URL of an image (a book's cover), for the library's shelf; and the card, layout
  *   'shelf', for a shelf of plain spines when no book has a cover. A row with pickup (bool) is a book waiting to be
  *   picked up: a striped spine.
@@ -414,6 +416,7 @@ class homecards {
         $icon = (string) ($block['icon'] ?? '');
         $open = is_array($block['open'] ?? null) ? self::target($block['open'], $component, $title) : null;
         $label = is_scalar($block['openlabel'] ?? null) ? trim((string) $block['openlabel']) : '';
+        $html = self::open_inside($html, $open);
 
         return [
             'title' => template::inert($title),
@@ -422,6 +425,36 @@ class homecards {
             'html' => $html,
             'open' => $open !== null && $label !== '' ? ['label' => template::inert($label)] + $open : null,
         ];
+    }
+
+    /**
+     * A button or a link inside the block that leads where its foot does: the plugin marks it with data-aty-open, and Aty
+     * gives it what opens that page («Answer» in a message of the day, «Read it» in a note, 6 December 2026). The plugin
+     * cannot write it itself: its markup reaches the app without braces, and opening a page of the app takes an object of
+     * arguments. A <button> opens a page of the plugin; an <a> opens an address, as the foot does. Without anywhere to
+     * go, the mark goes away and the element stays as it was.
+     *
+     * @param string $html The block's body, already without braces.
+     * @param array|null $open Where the block's foot leads, from target().
+     * @return string
+     */
+    private static function open_inside(string $html, ?array $open): string {
+        $mark = '/<([a-z][a-z0-9-]*)(\s[^>]*?)?\sdata-aty-open(?:\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]*))?(?=[\s\/>])/i';
+
+        return preg_replace_callback($mark, function (array $match) use ($open): string {
+            $tag = strtolower($match[1]);
+            $start = '<' . $match[1] . ($match[2] ?? '');
+            if ($open !== null && $open['ispage'] && $tag === 'button') {
+                return $start . ' core-site-plugins-new-content component="' . s($open['component']) . '" method="'
+                    . s($open['method']) . '" title="' . s($open['pagetitle']) . '" [args]="' . s($open['argsjson']) . '"';
+            }
+            if ($open !== null && !$open['ispage'] && $tag === 'a') {
+                return $start . ' core-link href="' . s($open['url']) . '" capture="' . ($open['browser'] ? 'false' : 'true')
+                    . '"' . ($open['browser'] ? '' : ' inApp="true"');
+            }
+
+            return $start;
+        }, $html);
     }
 
     /**

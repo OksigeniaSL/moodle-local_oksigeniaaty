@@ -5,6 +5,12 @@ All notable changes to `local_oksigeniaaty` are listed here. The format follows
 
 ## [Unreleased]
 
+### Added (0.6.15-dev)
+
+- A button inside a plugin's block on a child's page can open where the block's foot does: the plugin marks it
+  `<button data-aty-open>` (or `<a data-aty-open>` when the foot leads to an address) and Aty gives it what opens that
+  page, which the plugin's markup cannot carry, as it reaches the app without braces. With nowhere to go, the mark goes.
+
 ### Added (0.6.14-dev)
 
 - The notices in two, for the app from Aty 5.2.7: what asks something of the person (approve, answer, give back a book,
