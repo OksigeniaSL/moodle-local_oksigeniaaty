@@ -536,16 +536,16 @@ button.aty-bloque-pie { width: 100%; border: 0; border-top: 1px solid rgba(var(-
 /* The classes of what waits (the block's 0.6.0, contract 4): urgent, someone waits for it, to review, and a service that
    did not answer. Each has its colour, for light and for dark, and its mark, never the colour alone. They are the
    block's, the same on every site, as the colour of danger is. */
-.aty-nivel-urgent { --aty-n: #B42318; --aty-n-on: #FFFFFF; --aty-n-tint: rgba(180, 35, 24, .08); }
-.aty-nivel-attend { --aty-n: #1E5BB8; --aty-n-on: #FFFFFF; --aty-n-tint: rgba(30, 91, 184, .09); }
-.aty-nivel-review { --aty-n: #0F6E4C; --aty-n-on: #FFFFFF; --aty-n-tint: rgba(15, 110, 76, .11); }
+.aty-nivel-urgent { --aty-n: rgb(180 35 24); --aty-n-on: white; --aty-n-tint: rgba(180, 35, 24, .08); }
+.aty-nivel-attend { --aty-n: rgb(30 91 184); --aty-n-on: white; --aty-n-tint: rgba(30, 91, 184, .09); }
+.aty-nivel-review { --aty-n: rgb(15 110 76); --aty-n-on: white; --aty-n-tint: rgba(15, 110, 76, .11); }
 .aty-nivel-unknown { --aty-n: var(--ion-text-color); --aty-n-on: var(--ion-item-background, var(--ion-background-color));
     --aty-n-tint: rgba(var(--ion-text-color-rgb, 0, 0, 0), .07); }
-:root.dark .aty-nivel-urgent, :root .dark .aty-nivel-urgent { --aty-n: #FF8F80; --aty-n-on: #2B0C08;
+:root.dark .aty-nivel-urgent, :root .dark .aty-nivel-urgent { --aty-n: rgb(255 143 128); --aty-n-on: rgb(43 12 8);
     --aty-n-tint: rgba(255, 143, 128, .12); }
-:root.dark .aty-nivel-attend, :root .dark .aty-nivel-attend { --aty-n: #8CB8FF; --aty-n-on: #0C1D3B;
+:root.dark .aty-nivel-attend, :root .dark .aty-nivel-attend { --aty-n: rgb(140 184 255); --aty-n-on: rgb(12 29 59);
     --aty-n-tint: rgba(140, 184, 255, .13); }
-:root.dark .aty-nivel-review, :root .dark .aty-nivel-review { --aty-n: #6CD6A3; --aty-n-on: #062A1C;
+:root.dark .aty-nivel-review, :root .dark .aty-nivel-review { --aty-n: rgb(108 214 163); --aty-n-on: rgb(6 42 28);
     --aty-n-tint: rgba(108, 214, 163, .13); }
 /* The mark: the four drawings are there, the class shows its own. */
 .aty-signo { display: inline-flex; flex: 0 0 auto; color: var(--aty-n, currentColor); }
