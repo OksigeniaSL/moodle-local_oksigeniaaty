@@ -11,7 +11,8 @@ All notable changes to `local_oksigeniaaty` are listed here. The format follows
   hand in a task) and what is only for knowing. `local_oksigeniaaty_get_notices` gives the unread that ask something,
   one group for each kind, with a line that says what they are («2 notices of sendings on hold») and where each is done;
   how many those are, which is all the app's bell counts; and every kind the person has, with the short name of its
-  service («Dining hall», «Library», «Courses») and its plugin's logo. Which kinds ask is said here for Moodle's own and
+  service («Dining hall», «Library», «Courses») and its plugin's logo. Assignments due soon or overdue ask too, said
+  together as «2 overdue assignments», each with its own button. Which kinds ask is said here for Moodle's own and
   for Oksigenia's plugins, and any plugin may say it of its own with `<component>_oksigeniaaty_notices()` in its lib.php;
   a kind nobody names is only for knowing, and never lights the bell.
 - `local_oksigeniaaty_mark_notice_unread`: «Keep unread» in the app, for a notice of one's own.

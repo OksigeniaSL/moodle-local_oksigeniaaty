@@ -38,7 +38,7 @@ class notices {
     private const ASKS = [
         'moodle' => ['courserequested' => true, 'messagecontactrequests' => true],
         'tool_dataprivacy' => ['contactdataprotectionofficer' => true],
-        'mod_assign' => ['assign_due_soon' => false, 'assign_overdue' => false, 'assign_due_digest' => false],
+        'mod_assign' => ['assign_due_soon' => true, 'assign_overdue' => true, 'assign_due_digest' => false],
         'mod_quiz' => ['attempt_overdue' => false],
         'mod_feedback' => ['message' => false],
         'local_oksigeniameals' => [

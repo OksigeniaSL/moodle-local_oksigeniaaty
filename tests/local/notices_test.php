@@ -70,6 +70,7 @@ final class notices_test extends \advanced_testcase {
         $this->assertTrue(notices::asks('local_oksigeniameals', 'sendsheld'));
         $this->assertTrue(notices::asks('local_oksigeniaeguahe', 'proposal'));
         $this->assertTrue(notices::asks('mod_assign', 'assign_overdue'));
+        $this->assertTrue(notices::asks('mod_quiz', 'attempt_overdue'));
         $this->assertFalse(notices::asks('local_oksigeniameals', 'familytomorrow'));
         $this->assertFalse(notices::asks('moodle', 'newlogin'));
         $this->assertFalse(notices::asks('local_someoneelse', 'proposal'));
@@ -77,7 +78,8 @@ final class notices_test extends \advanced_testcase {
 
     /**
      * The bell and the groups: only the unread that ask, of the person, one group a kind, the newest first; several
-     * of a kind in one place with its words for several, and in several places with the name of the kind.
+     * of a kind in one place with its words for several, and in several places, with no words for several, with the name
+     * of the kind.
      */
     public function test_groups(): void {
         $user = $this->getDataGenerator()->create_user();
@@ -87,8 +89,8 @@ final class notices_test extends \advanced_testcase {
         $this->notice($user, 'local_oksigeniameals/sendsheld', 'The order of the 7th waits', $held);
         $this->notice($user, 'local_oksigeniameals/sendsheld', 'The mail to 3B waits', $held, true);
         $this->notice($user, 'local_oksigeniameals/familytomorrow', 'Tomorrow, rice');
-        $this->notice($user, 'mod_assign/assign_overdue', 'Essay is overdue', 'https://example.com/mod/assign/view.php?id=1');
-        $this->notice($user, 'mod_assign/assign_overdue', 'Map is overdue', 'https://example.com/mod/assign/view.php?id=2');
+        $this->notice($user, 'mod_quiz/attempt_overdue', 'Essay is overdue', 'https://example.com/mod/quiz/view.php?id=1');
+        $this->notice($user, 'mod_quiz/attempt_overdue', 'Map is overdue', 'https://example.com/mod/quiz/view.php?id=2');
         $this->notice($other, 'local_oksigeniameals/sendsheld', 'Not this person\'s', $held);
         $newest = $this->notice($user, 'local_oksigeniameals/sendsheld', 'The order of the 14th waits', $held);
 
@@ -96,7 +98,7 @@ final class notices_test extends \advanced_testcase {
         $groups = notices::groups((int) $user->id);
         $this->assertCount(2, $groups);
 
-        [$meals, $assign] = $groups;
+        [$meals, $quiz] = $groups;
         $this->assertSame('local_oksigeniameals', $meals['component']);
         $this->assertSame(2, $meals['count']);
         $this->assertSame('2 notices of sendings on hold', $meals['headline']);
@@ -108,11 +110,11 @@ final class notices_test extends \advanced_testcase {
         $this->assertSame('The order of the 14th waits', $meals['places'][0]['subject']);
         $this->assertSame(['The order of the 14th waits', 'The order of the 7th waits'], array_column($meals['notices'], 'subject'));
 
-        $this->assertSame('mod_assign', $assign['component']);
-        $this->assertSame(get_string('messageprovider:assign_overdue', 'mod_assign'), $assign['headline']);
-        $this->assertSame(get_string('modulename', 'mod_assign'), $assign['service']);
-        $this->assertCount(2, $assign['places']);
-        $this->assertSame('Map is overdue', $assign['places'][0]['subject']);
+        $this->assertSame('mod_quiz', $quiz['component']);
+        $this->assertSame(get_string('messageprovider:attempt_overdue', 'mod_quiz'), $quiz['headline']);
+        $this->assertSame(get_string('modulename', 'mod_quiz'), $quiz['service']);
+        $this->assertCount(2, $quiz['places']);
+        $this->assertSame('Map is overdue', $quiz['places'][0]['subject']);
     }
 
     /**
