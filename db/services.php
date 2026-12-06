@@ -68,6 +68,20 @@ $functions = [
         'ajax' => false,
         'services' => [MOODLE_OFFICIAL_MOBILE_SERVICE],
     ],
+    'local_oksigeniaaty_get_notices' => [
+        'classname' => \local_oksigeniaaty\external\get_notices::class,
+        'description' => 'The current user\'s notices that ask something, by kind, how many, and every kind with its service.',
+        'type' => 'read',
+        'ajax' => true,
+        'services' => [MOODLE_OFFICIAL_MOBILE_SERVICE],
+    ],
+    'local_oksigeniaaty_mark_notice_unread' => [
+        'classname' => \local_oksigeniaaty\external\mark_notice_unread::class,
+        'description' => 'A notice of the current user back to unread.',
+        'type' => 'write',
+        'ajax' => true,
+        'services' => [MOODLE_OFFICIAL_MOBILE_SERVICE],
+    ],
     'local_oksigeniaaty_proposal_send' => [
         'classname' => \local_oksigeniaaty\external\proposal_send::class,
         'description' => 'A proposal of improvement of a tool, with the picture of its screen.',
