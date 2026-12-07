@@ -65,6 +65,34 @@ if (atyResume && this.refreshContent) {
 EOF;
 
     /**
+     * @var string For a page that opens others whose doings it shows (a child's page, with the day of the nursery under
+     * it): coming back to it, it is asked for again, if there is a connection, so that what was done there (a nappy
+     * brought, a note read) is not shown still to do (7 December 2026). Only on coming back, never the first time, and
+     * with the app's own refresh, which keeps the page it had if the site does not answer.
+     */
+    public const JS_RETURN = <<<'EOF'
+var atyBack = this;
+var atyLeft = false;
+var atyFetching = false;
+this.ionViewDidLeave = function () {
+    atyLeft = true;
+};
+this.ionViewWillEnter = function () {
+    if (!atyLeft || atyFetching || !atyBack.refreshContent || !atyBack.CoreNetwork || !atyBack.CoreNetwork.isOnline()) {
+        return;
+    }
+    atyLeft = false;
+    atyFetching = true;
+    atyBack.refreshContent(false).catch(function () {
+        return undefined;
+    }).then(function () {
+        atyFetching = false;
+        return undefined;
+    });
+};
+EOF;
+
+    /**
      * What the line needs (mobile_since), already inert.
      *
      * @param int $now When the page is being made.

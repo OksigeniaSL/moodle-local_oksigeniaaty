@@ -543,7 +543,7 @@ class mobile {
                     'html' => $OUTPUT->render_from_template('local_oksigeniaaty/mobile_child', $data),
                 ],
             ],
-            'javascript' => freshness::JS,
+            'javascript' => freshness::JS . "\n" . freshness::JS_RETURN,
             'otherdata' => ['atydue' => $data['since']['due']],
         ];
     }

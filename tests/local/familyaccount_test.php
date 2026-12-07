@@ -446,8 +446,12 @@ final class familyaccount_test extends \advanced_testcase {
         family::set_child_details('demo:1', 'Lucas', 'Gil', 'Pollitos');
         $this->setUser(\core_user::get_user(familyaccount::ensure((int) $adult->id)));
 
-        $html = mobile::mobile_child(['childkey' => 'demo:1'])['templates'][0]['html'];
+        $page = mobile::mobile_child(['childkey' => 'demo:1']);
+        $html = $page['templates'][0]['html'];
         $this->assertStringContainsString('<h1 class="aty-ficha-nombre">Lucas Gil</h1>', $html);
+        // Coming back to the page from the day under it, it is asked for again.
+        $this->assertStringContainsString('this.ionViewWillEnter = function', $page['javascript']);
+        $this->assertStringContainsString('atyBack.refreshContent(false)', $page['javascript']);
         $this->assertStringContainsString('Pollitos', $html);
 
         // No plugin of the test site has cards for a child by key: the home has only Hugo's card.

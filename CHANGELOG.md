@@ -5,6 +5,12 @@ All notable changes to `local_oksigeniaaty` are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed (0.6.16-dev)
+
+- A child's page is asked for again when one comes back to it from a page under it (the day of a nursery), if there is
+  a connection: what was done there, such as a nappy marked as brought, no longer shows still to do until one pulls
+  down. Never the first time, and with the app's own refresh, which keeps the page if the site does not answer.
+
 ### Added (0.6.15-dev)
 
 - A button inside a plugin's block on a child's page can open where the block's foot does: the plugin marks it
