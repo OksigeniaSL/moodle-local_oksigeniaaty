@@ -97,7 +97,7 @@ jobs:
           echo "$(pwd)/ci/vendor/bin" >> "$GITHUB_PATH"
           sudo locale-gen en_AU.UTF-8
 
-      - name: Add Oksigenia Family, which Aty works with when a site has it (private: its read-only deploy key)
+      - name: Add Oksigenia Family, which Aty works with when a site has it, private, with its read-only deploy key
         env:
           DEPLOY_KEY: ${{ secrets.FAMILY_DEPLOY_KEY }}
         run: |
@@ -249,7 +249,7 @@ jobs:
           echo "$(pwd)/ci/vendor/bin" >> "$GITHUB_PATH"
           sudo locale-gen en_AU.UTF-8
 
-      - name: Add Oksigenia Family, which Aty works with when a site has it (private: its read-only deploy key)
+      - name: Add Oksigenia Family, which Aty works with when a site has it, private, with its read-only deploy key
         env:
           DEPLOY_KEY: ${{ secrets.FAMILY_DEPLOY_KEY }}
         run: |
