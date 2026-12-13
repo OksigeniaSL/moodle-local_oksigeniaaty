@@ -399,7 +399,9 @@ class notices {
             if (self::$source !== null) {
                 $doors = (self::$source)($component, $userid);
             } else {
-                $function = component_callback_exists($component, 'oksigenia_work');
+                // Moodle 4.5 throws for a plugin that is not installed, where 5.x says there is no function.
+                $function = \core_component::get_component_directory($component)
+                    ? component_callback_exists($component, 'oksigenia_work') : false;
                 $doors = $function ? $function($userid) : null;
             }
         } catch (\Throwable $e) {
