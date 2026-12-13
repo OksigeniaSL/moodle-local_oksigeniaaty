@@ -241,16 +241,24 @@ class familyaccount {
     }
 
     /**
-     * An adult has left their family: their account goes too, if it is one made here.
+     * An adult has left their family: their account goes too, if it is one made here and no other adult of the family
+     * records still has it (the same person in a second household, or the record another one of theirs went into).
      *
      * @param int $userid The account.
      * @return void
      */
     public static function remove(int $userid): void {
+        global $DB;
+
         $user = \core_user::get_user($userid);
-        if ($user && !$user->deleted && self::is_own($user)) {
-            delete_user($user);
+        if (!$user || $user->deleted || !self::is_own($user)) {
+            return;
         }
+        $table = 'local_oksigeniafamily_adult';
+        if ($DB->get_manager()->table_exists($table) && $DB->record_exists($table, ['userid' => $userid, 'status' => 'active'])) {
+            return;
+        }
+        delete_user($user);
     }
 
     /**

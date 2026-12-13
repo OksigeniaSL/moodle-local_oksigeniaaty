@@ -5,6 +5,15 @@ All notable changes to `local_oksigeniaaty` are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed (0.6.18-dev)
+
+- The account the app made for an adult of Oksigenia Family stays while another record of the family records still has
+  it: the same person in a second household, or the record another one of theirs went into. Until now, any of their
+  records leaving took the account away, and with it the app of the person.
+- Two records of one adult that Oksigenia Family makes one (`adult_merged`, Family 0.3.54): the account of the app stays
+  with the record that stays and takes the name they go by there.
+- The tests of GitHub add Oksigenia Family again, now private, through its read-only deploy key.
+
 ### Fixed (0.6.17-dev)
 
 - The notices that ask something close by themselves once the thing is done, wherever it was done (on the web, by

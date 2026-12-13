@@ -350,6 +350,68 @@ final class familyaccount_test extends \advanced_testcase {
     }
 
     /**
+     * An account made here stays while another record of the family records has it: the same person in a second
+     * household, or the record another one of theirs went into (Oksigenia Family 0.3.54 and later). Only the last one
+     * takes it.
+     */
+    public function test_shared_account_stays(): void {
+        global $DB;
+
+        [$student, $adult] = $this->claimed();
+        $userid = familyaccount::ensure((int) $adult->id);
+        $other = family::create_family('manual');
+        family::add_child($other, (int) $student->id);
+        $second = family::add_adult($other, ['firstname' => 'Ana', 'lastname' => 'Rey']);
+        family::set_adult_user($second, $userid);
+
+        family::remove_adult((int) $adult->id);
+        $this->assertFalse((bool) \core_user::get_user($userid)->deleted);
+        family::remove_adult($second);
+        $this->assertTrue((bool) \core_user::get_user($userid)->deleted);
+        $this->assertSame(0, $DB->count_records('local_oksigeniafamily_adult', ['userid' => $userid, 'status' => 'active']));
+    }
+
+    /**
+     * Two records of one person become one (Oksigenia Family 0.3.54 and later): the account the app made for the record
+     * that goes stays, with the one that stays, and takes the name they go by there.
+     */
+    public function test_merged_keeps_the_account(): void {
+        global $DB;
+
+        $twins = '\\local_oksigeniafamily\\local\\twins';
+        if (!class_exists($twins)) {
+            $this->markTestSkipped('This Oksigenia Family does not merge records.');
+        }
+        \core\event\manager::phpunit_replace_observers([
+            [
+                'eventname' => '\\local_oksigeniafamily\\event\\adult_removed',
+                'callback' => '\\local_oksigeniaaty\\observer::family_adult_removed',
+            ],
+            [
+                'eventname' => '\\local_oksigeniafamily\\event\\adult_merged',
+                'callback' => '\\local_oksigeniaaty\\observer::family_adult_updated',
+            ],
+        ]);
+        [$student, $adult] = $this->claimed();
+        $userid = familyaccount::ensure((int) $adult->id);
+        $household = family::create_family('csv', 'H1');
+        family::add_child($household, (int) $student->id);
+        $school = family::add_adult($household, [
+            'firstname' => 'Ana',
+            'lastname' => 'Rey Gil',
+            'usename' => 'Anita',
+            'email' => 'ana@example.org',
+            'sourcekey' => 'csv:A-1',
+        ]);
+
+        $this->assertTrue($twins::merge((int) $adult->id, $school));
+        $user = \core_user::get_user($userid);
+        $this->assertFalse((bool) $user->deleted);
+        $this->assertSame('Anita', $user->firstname);
+        $this->assertSame($userid, (int) $DB->get_field('local_oksigeniafamily_adult', 'userid', ['id' => $school]));
+    }
+
+    /**
      * An account made here, given to another person, is no longer the family's: the adult stays in the family without it,
      * and the account sees no child. A real account in a family is Family's, and stays.
      */
