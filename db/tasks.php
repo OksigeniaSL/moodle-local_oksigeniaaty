@@ -36,6 +36,16 @@ $tasks = [
         'dayofweek' => '*',
     ],
     [
+        // Every ten minutes: the notices that asked something already done leave the bell, also on the web.
+        'classname' => \local_oksigeniaaty\task\settle_notices::class,
+        'blocking' => 0,
+        'minute' => '*/10',
+        'hour' => '*',
+        'day' => '*',
+        'month' => '*',
+        'dayofweek' => '*',
+    ],
+    [
         // The suggestions: what waits to go to Oksigenia, what Oksigenia has, and the summary of the ideas from 8:00.
         'classname' => 'local_oksigeniaaty\task\proposal_round',
         'blocking' => 0,

@@ -5,6 +5,19 @@ All notable changes to `local_oksigeniaaty` are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed (0.6.17-dev)
+
+- The notices that ask something close by themselves once the thing is done, wherever it was done (on the web, by
+  someone else of the team): the app no longer asks, days later, for what nobody has to do any more. For the kinds whose
+  plugin says in «Your work» (`<component>_oksigenia_work()`) what waits now, with a line to the very page the notice
+  goes to, the notices of a page the plugin no longer has for the person are marked as read, on opening the app and
+  every ten minutes (task `settle_notices`), so they leave the web's bell too. While the thing waits, its card says what
+  the plugin says now («1 sending waits for your approval before going») and the bell counts that, not how many notices
+  came. Said here for the answers of families and the held sendings of Meals and the birthdays to approve of Eguahe; a
+  plugin may say it of its own kinds with `'settles' => [eventtype, ...]` in `<component>_oksigeniaaty_notices()`.
+  A notice younger than twenty minutes is left alone, and a plugin that cannot say (no «Your work», a failure, no door
+  of the person's) closes nothing.
+
 ### Fixed (0.6.16-dev)
 
 - A child's page is asked for again when one comes back to it from a page under it (the day of a nursery), if there is

@@ -677,6 +677,7 @@ $string['since:date'] = '%A %e %B, %H:%M';
 $string['since:refresh'] = 'Refresh';
 $string['task:h5pinapp'] = 'Make H5P content playable in the app';
 $string['task:proposalround'] = 'Suggestions: what goes to Oksigenia and the summary of the ideas of the day';
+$string['task:settlenotices'] = 'Close the notices that asked something already done';
 $string['work:qr'] = 'Site QR code';
 $string['work:status'] = '{$a} people with the app';
 $string['work:status:one'] = '{$a} person with the app';
